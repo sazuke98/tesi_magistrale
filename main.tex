@@ -1,0 +1,126 @@
+% !TEX root = main.tex
+% !TEX program = lualatex
+\documentclass[12pt,a4paper]{report}
+
+% ------------------- Pacchetti base ESSENZIALI -------------------
+% ------------------- Pacchetti base -------------------
+\usepackage[italian]{babel}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath, amssymb}
+\usepackage{import}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{csquotes}
+\usepackage{fancyhdr}
+\usepackage{framed}
+\usepackage{setspace}
+\usepackage{lipsum}
+\usepackage{import}
+\usepackage{geometry}
+\usepackage{fontspec} % Per i font testuali
+\usepackage{unicode-math} % <<< AGGIUNGI QUESTA RIGA (prima di \setmathfont)
+\usepackage{physics}
+\usepackage{tikz}
+
+% ------------------- Bibliografia -------------------
+\usepackage[
+    backend=biber,
+    style=authoryear,
+    language=italian
+]{biblatex}
+\addbibresource{bibliografy.bib}
+
+% ------------------- Hyperref (SEMPRE ULTIMO) -------------------
+\usepackage{hyperref}
+%------------------- Percorso per le figure---------
+\graphicspath{{figures/}{figures/chapter1/}{figures/chapter2/}{figures/chapter3/}}
+
+
+% ------------------- Impostazioni font -------------------
+\setmainfont{Liberation Sans}
+% Font matematico alternativo se TeX Gyre non funziona
+\setmathfont{Latin Modern Math}
+% Forza il font calligrafico specifico
+\setmathfont[range=\mathcal]{Latin Modern Math}
+
+% ------------------- Impostazioni layout -------------------
+\geometry{
+    a4paper,
+    top=3cm,
+    bottom=3cm,
+    left=3cm,
+    right=3cm,
+    bindingoffset=1cm
+}
+
+% ------------------- Interlinea -------------------
+\onehalfspacing
+
+% ------------------- Numerazione pagine -------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+
+% ------------------- Numerazione a partire dall'indice -------------------
+\newcommand{\startindex}{
+  \cleardoublepage
+  \pagenumbering{arabic}
+  \setcounter{page}{1}
+}
+
+% ------------------- Inizio documento -------------------
+\begin{document}
+
+% ----- Frontespizio (senza numerazione) -----
+\pagenumbering{gobble} % Disattiva numeri di pagina
+\begin{titlepage}
+\centering
+\vspace*{5cm}
+\Huge Titolo della Tesi\\[1cm]
+\large Autore\\
+\vfill
+{\large Università degli Studi di XYZ}\\
+{\large Anno Accademico 2024/2025}
+\end{titlepage}
+
+% ----- Eventuale dedica o pagina bianca -----
+\newpage
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+{\emph{Dedicato a...}}
+\end{center}
+\vspace*{\fill}
+
+% ----- Indice: inizio numerazione -----
+\startindex
+\tableofcontents
+
+% ----- Inizio contenuto -----
+% \newpage
+% \section{Introduzione}
+% \lipsum[1-2]
+
+% \newpage
+% \section{Background}
+% \lipsum[3-4]
+
+% % ----- Bibliografia -----
+\newpage
+% \printbibliography
+ \title{Tesi}
+ \author{Omar Ghmid \\ Enrollment Number: 2086284}
+\date{\today}
+\maketitle
+
+%\input{capitolo1}
+%\input{numerical_tec_incomp_Navier}
+%\input{capitolo_mpi}
+%\input{ieee}
+%\input{Glossary}
+\input{chapters/conservation_law.tex}
+\input{chapters/discretizzazione.tex}
+\printbibliography
+\end{document}

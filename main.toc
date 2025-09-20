@@ -1,0 +1,33 @@
+\babel@toc {italian}{}\relax 
+\babel@toc {italian}{}\relax 
+\contentsline {chapter}{\numberline {1}Richiami di fluidodinamica}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Introduzione ai fluidi}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Particella infinitesima}{2}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Volume di controllo}{3}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Approccio Euleriano e Lagrangiano}{3}{section.1.4}%
+\contentsline {subsubsection}{Significato fisico dei termini}{4}{section*.2}%
+\contentsline {section}{\numberline {1.5}Leggi di conservazione dei fluidi in moto}{5}{section.1.5}%
+\contentsline {subsection}{\numberline {1.5.1}Governin equations of fluid flow}{5}{subsection.1.5.1}%
+\contentsline {subsection}{\numberline {1.5.2}Equazione di conservazione della massa}{6}{subsection.1.5.2}%
+\contentsline {subsection}{\numberline {1.5.3}Equazione di conservazione della quantità di moto}{8}{subsection.1.5.3}%
+\contentsline {subsection}{\numberline {1.5.4}Equazioni di Navier Stokes caso comprimibile}{11}{subsection.1.5.4}%
+\contentsline {subsection}{\numberline {1.5.5}Condizioni al contorno}{12}{subsection.1.5.5}%
+\contentsline {chapter}{\numberline {2}Concetti fondamentali di fluidodinamica computazionale}{13}{chapter.2}%
+\contentsline {subsubsection}{Il paradigma della soluzione analitica}{13}{section*.8}%
+\contentsline {subsubsection}{La neccessità della discretizzazione numerica}{13}{section*.9}%
+\contentsline {section}{\numberline {2.1}Il Metodo alle Differenze Finite}{15}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Discretizzazione degli Operatori Differenziali}{15}{subsection.2.1.1}%
+\contentsline {subsubsection}{Sviluppo in Serie di Taylor e Approssimazione delle Derivate}{15}{section*.11}%
+\contentsline {subsubsection}{Schemi alle Differenze Finite ed Ordine di Accuratezza}{15}{section*.12}%
+\contentsline {subsubsection}{Schema alle Differenze Centrali del Secondo Ordine}{16}{section*.13}%
+\contentsline {subsubsection}{Discretizzazione delle Derivate nella Direzione Trasversa}{17}{section*.14}%
+\contentsline {subsubsection}{Discretizzazione delle Derivate di Ordine Superiore}{17}{section*.15}%
+\contentsline {subsubsection}{Derivate Seconde Pure}{17}{section*.16}%
+\contentsline {subsubsection}{Derivate Seconde Miste}{18}{section*.17}%
+\contentsline {subsubsection}{Implicazioni per la CFD Aerospaziale}{18}{section*.18}%
+\contentsline {subsubsection}{Cosa succede ai contorni del dominio?}{18}{section*.19}%
+\contentsline {subsubsection}{ghost nodes?}{18}{section*.20}%
+\contentsline {subsubsection}{La Sfida delle Condizioni al Contorno e degli Schemi Unilateri}{18}{section*.21}%
+\contentsline {subsubsection}{Anello debole delle differnze centrali}{19}{section*.22}%
+\contentsline {subsubsection}{Pressure correction method}{20}{section*.25}%
+\contentsline {subsubsection}{La formula del pressure correction}{21}{section*.26}%

@@ -1,0 +1,127 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{nyt/global//global/global/global}
+    \entry{newton1687}{book}{}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=7a621e01239c1fe6557cf9c9d2f85bd3}{%
+           family={Newton},
+           familyi={N\bibinitperiod},
+           given={Isaac},
+           giveni={I\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{location}{1}{%
+        {Londra}%
+      }
+      \list{publisher}{1}{%
+        {Joseph Streater}%
+      }
+      \strng{namehash}{7a621e01239c1fe6557cf9c9d2f85bd3}
+      \strng{fullhash}{7a621e01239c1fe6557cf9c9d2f85bd3}
+      \strng{fullhashraw}{7a621e01239c1fe6557cf9c9d2f85bd3}
+      \strng{bibnamehash}{7a621e01239c1fe6557cf9c9d2f85bd3}
+      \strng{authorbibnamehash}{7a621e01239c1fe6557cf9c9d2f85bd3}
+      \strng{authornamehash}{7a621e01239c1fe6557cf9c9d2f85bd3}
+      \strng{authorfullhash}{7a621e01239c1fe6557cf9c9d2f85bd3}
+      \strng{authorfullhashraw}{7a621e01239c1fe6557cf9c9d2f85bd3}
+      \field{sortinit}{N}
+      \field{sortinithash}{22369a73d5f88983a108b63f07f37084}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Sezione V, Libro II}
+      \field{title}{Philosophiæ Naturalis Principia Mathematica}
+      \field{year}{1687}
+    \endentry
+    \entry{patankar1980}{book}{}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=eda9c7d6d89d3c015a04113a3ad389fd}{%
+           family={Patankar},
+           familyi={P\bibinitperiod},
+           given={Suhas\bibnamedelima V.},
+           giveni={S\bibinitperiod\bibinitdelim V\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{location}{1}{%
+        {New York}%
+      }
+      \list{publisher}{1}{%
+        {Hemisphere}%
+      }
+      \strng{namehash}{eda9c7d6d89d3c015a04113a3ad389fd}
+      \strng{fullhash}{eda9c7d6d89d3c015a04113a3ad389fd}
+      \strng{fullhashraw}{eda9c7d6d89d3c015a04113a3ad389fd}
+      \strng{bibnamehash}{eda9c7d6d89d3c015a04113a3ad389fd}
+      \strng{authorbibnamehash}{eda9c7d6d89d3c015a04113a3ad389fd}
+      \strng{authornamehash}{eda9c7d6d89d3c015a04113a3ad389fd}
+      \strng{authorfullhash}{eda9c7d6d89d3c015a04113a3ad389fd}
+      \strng{authorfullhashraw}{eda9c7d6d89d3c015a04113a3ad389fd}
+      \field{sortinit}{P}
+      \field{sortinithash}{ff3bcf24f47321b42cb156c2cc8a8422}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Numerical Heat Transfer and Fluid Flow}
+      \field{year}{1980}
+    \endentry
+    \entry{tognadispense2019}{online}{}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=567e2b4def88d288609d1e76d8981edc}{%
+           family={Togna},
+           familyi={T\bibinitperiod},
+           given={Raffaele},
+           giveni={R\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{institution}{1}{%
+        {Università degli Studi di Napoli Federico II}%
+      }
+      \strng{namehash}{567e2b4def88d288609d1e76d8981edc}
+      \strng{fullhash}{567e2b4def88d288609d1e76d8981edc}
+      \strng{fullhashraw}{567e2b4def88d288609d1e76d8981edc}
+      \strng{bibnamehash}{567e2b4def88d288609d1e76d8981edc}
+      \strng{authorbibnamehash}{567e2b4def88d288609d1e76d8981edc}
+      \strng{authornamehash}{567e2b4def88d288609d1e76d8981edc}
+      \strng{authorfullhash}{567e2b4def88d288609d1e76d8981edc}
+      \strng{authorfullhashraw}{567e2b4def88d288609d1e76d8981edc}
+      \field{sortinit}{T}
+      \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Dispense del corso anno accademico 2018-2019}
+      \field{subtitle}{Appunti del corso di Aerodinamica}
+      \field{title}{Lezioni di Aerodinamica}
+      \field{year}{2019}
+      \verb{urlraw}
+      \verb http://wpage.unina.it/rtogna/Lezioni_di_Aerodinamica_2018-19.pdf
+      \endverb
+      \verb{url}
+      \verb http://wpage.unina.it/rtogna/Lezioni_di_Aerodinamica_2018-19.pdf
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

@@ -1,0 +1,618 @@
+\chapter{Richiami di fluidodinamica}
+\label{cap:richiami_fluidodinamica}
+Tutta la CFD è basata su su 3 equazioni che governano il flusso: l'equazione di continuità, l'equazione di conservazione della quantità di moto e l'equazioen di conservazione dell'energia. Queste equazioni sono la traduzione matematica di 3 principi fisici fondamentali: la massa si conserva, seconda legge di newton, l'energia si conserva. Lo scopo di questo capitolo è introdurre, discutere e capire queste equazioni per poi raggiungere il modello su cui abbiamo sviluppato le nostre simulazioni computazionali. 
+\section{Introduzione ai fluidi}
+"Un fluido è qualsiasi corpo le cui parti cedono a qualsiasi forza impressa su di esso, 
+e cedendo, si muovono facilmente tra loro.'' (\cite{newton1687})
+Le forze che agiscono su di esso sono gli sforzi di taglio e le forze di pressione. Glis forzi di taglio sono forze che agiscono perpendicolarmente alla normale locale della superficie, mentre le pressioni sono forze che agiscono parallelamente alla nromale locale della superficie.
+I fluidi si differenziano tra di loro in base alla loro \emph{viscosità cinematica}. La viscosità è una proprietà del fluido che descrive il grado di resistenza interna allo scorrimento degli strati di fluido. Immaginiamo  una sezione di fluido come tanti fogli di carta gli uni sopra gli altri.Facendo scorrere  il foglio in alto (sforzo tangenziale) si riscontrerà un attrito o un movimento del foglio sotto che varia in base alla viscosità cinematica dle fluido.La scienza della reologia studia il legame
+esistente tra lo sforzo di taglio applicato ed il gradiente di velocità prodotto. Mediante la reologia è possibile dividere i fluidi in diverse categorie. A noi interessano i \emph{Fluidi Newtoniani}: fluidi per cui lo sforzo di taglio e la velocità di deformazione sono direttamente proporzionali: 
+\begin{equation}
+    \tau = \mu\,\left(\frac{\partial v}{\partial y}\right)
+\end{equation}
+Lo studio della \emph{dinamica dei fluidi} permette di classificare il loro movimento in base a proprietà fondamentali. Le principali categorie sono definite come segue:
+
+\begin{itemize}
+    \item \textbf{Regimi Stazionari e Non Stazionari:} Un moto è definito stazionario quando il campo di velocità in ogni punto dello spazio rimane invariato nel tempo. Al contrario, in un regime non stazionario, la velocità delle particelle fluidiche cambia al passare del tempo.
+
+    \item \textbf{Comportamento rispetto alla Compressione:} I fluidi vengono detti \emph{incomprimibili} quando la loro densità rimane praticamente costante, anche in presenza di variazioni di pressione. Al contrario, un fluido \emph{comprimibile} vede la propria densità modificarsi in funzione della pressione applicata.
+
+    \item \textbf{Attrito Interno (Viscosità):} Questa proprietà distingue i fluidi \emph{viscosi}, che oppongono una significativa resistenza allo scorrimento a causa dell'attrito interno, da quelli \emph{non viscosi} (o ideali), che sono modellizzati per scorrere senza alcuna resistenza.
+
+    \item \textbf{Natura del Moto:} Un flusso è classificato come \emph{irrotazionale} quando le particelle si muovono esclusivamente di moto traslatorio, senza alcuna rotazione su se stesse. Si parla invece di moto \emph{rotazionale} quando il movimento delle particelle fluidiche combina sia la traslazione che la rotazione.
+\end{itemize}
+
+\section{Particella infinitesima}
+La particella infinitesima è un elemento di volume infinitamente piccolo
+nella scala di lunghezze (macroscopica) di nostro interesse, ma comunque grande nella scala di lunghezza delle molecole (microscopica). (\cite{tognadispense2019})
+La particella infintiesima puo' essere fissata nello spazio, con il fluido che la attraversa o puo' muoversi insieme al flusso di fluido con la stessa velocità del flusso. 
+\section{Volume di controllo}
+La figura \ref{fig:control_volume} rappresenta un flusso fluido schematizzato attraverso linee di flusso. Si prenda ora una regione con volume $\mathcal{V}$, questo volume è chiamato \textbf{volume di controllo}. La superfice che racchiude questo volume è chiamata \textbf{superficie di controllo} $\mathcal{S}$. Il volume di controllo puo' essere fermo nello spazio ed il fluido scorre attraverso di esso altrimenti puo' muoversi insieme al flusso ma le particelle di fluido rimangono sempre dentro di esso. In entrambi i casi, il volume di controllo è una regione dello spazio all'interno del fluido abbastanza grande. I principi della fisica verranno applicati al fluido all'interno del volume di controllo e al fluido che attraversa le superfici di controllo (nel caso il volume di controllo sia fissato). 
+\section{Approccio Euleriano e Lagrangiano}
+Per la descrizione di una qualsiasi grandezza del campo fluidoinamico possono essere utilizzati due descrizioni differenti: l'approcio Lagrandiano e l'approcio Euleriano. Questo è un concetto tedioso, quindi reputo che sia più facile spiegarlo attraverso esempi:
+
+
+Immaginiamo di studiare il flusso del traffico automobilistico. Possiamo adottare due diverse prospettive:
+
+\textbf{Approccio Euleriano}: Come un autovelox fisso che misura la velocità di tutte le auto che passano in un determinato punto. Osserviamo le proprietà del fluido in posizioni fisse nello spazio. A questo approccio si accosti mentalmente il concetto di \emph{derivata parziale (locale)}: $\frac{\partial (\cdot)}{\partial t}$. Sia $\phi$ il valore di una proprietà fisica conservata per unità di massa. $\frac{\partial\phi}{\partial t}$, misura la variazione temporale della proprietà in un punto fisso dello spazio.
+
+
+\textbf{Approccio Lagrangiano}: Come un autovelox montato su un'auto della polizia che insegue una specifica automobile. Osserviamo le proprietà seguendo una particolare particella fluida nel suo movimento. A questo approcio si accosti mentalmente il concetto di derivata sostanziale (detta anche derivata totale, materiale o avvettiva): $\frac{D(\cdot)}{Dt}$.Sia $\phi$ il valore di una proprietà fisica conservata per unità di massa. La \emph{derivata sostanziale} $\frac{D\phi}{Dt}$ descrive il tasso di variazione di $\phi$ misurato seguendo una specifica particella fluida.
+% La derivata sostanziale è definita come:
+%  \begin{equation}
+%     \frac{D\phi}{Dt} = \frac{\partial\phi}{\partial t} + \frac{\partial\phi}{\partial x}\frac{dx}{dt} + \frac{\partial\phi}{\partial y}\frac{dy}{dt} + \frac{\partial\phi}{\partial z}\frac{dz}{dt}
+%     \label{eq:total_derivative}
+% \end{equation}
+
+% Considerando che la velocità della particella coincide con quella del fluido ($\frac{dx}{dt} = u$, $\frac{dy}{dt} = v$, $\frac{dz}{dt} = w$), otteniamo:
+\begin{equation}
+\frac{D\phi}{Dt} = \frac{\partial\phi}{\partial t} + u\frac{\partial\phi}{\partial x} + v\frac{\partial\phi}{\partial y} + w\frac{\partial\phi}{\partial z}
+    \label{eq:total_derivative_mat_form}
+\end{equation}
+In coordinate cartesiane, l'operatore vettoriale \emph{nabla} "$\nabla$"  è così definito:
+\begin{equation}
+    \nabla \triangleq \mathbf{i}\frac{\partial}{\partial x} + \mathbf{j}\frac{\partial }{\partial y} +\mathbf{k} \frac{\partial }{\partial z}
+    \label{eq:nabla}
+\end{equation} 
+Quindi l'equazione (\ref{eq:total_derivative_mat_form})diventa in notazione vettoriale compatta:
+\begin{equation}
+    \frac{D\phi}{Dt} = \frac{\partial\phi}{\partial t} + (\mathbf{u} \cdot \nabla)\phi
+    \label{eq:substantial_derivative_compact}
+\end{equation}
+\subsubsection{Significato fisico dei termini}
+
+La derivata sostanziale è composta da due contributi fondamentali:
+
+\begin{itemize}
+    \item \textbf{Termine instazionario} $\frac{\partial\phi}{\partial t}$: 
+    \begin{itemize}
+        \item Misura la variazione temporale di $\phi$ in un \emph{punto fisso} dello spazio
+        \item Rappresenta quanto la proprietà cambia \emph{localmente} nel tempo
+        \item Esempio: Se la temperatura in una stanza aumenta uniformemente, questo termine cattura quel cambiamento
+    \end{itemize}
+    
+    \item \textbf{Termine convettivo} $(\mathbf{u} \cdot \nabla)\phi$:
+    \begin{itemize}
+        \item Misura la variazione di $\phi$ dovuta al \emph{movimento} attraverso gradienti spaziali
+        \item $\mathbf{u}$: velocità della particella (dove si sta muovendo)
+        \item $\nabla\phi$: gradiente spaziale di $\phi$ (come $\phi$ varia nello spazio)
+        \item Esempio: Se ti muovi in un fiume dove l'acqua è più calda a valle, sentirai la temperatura cambiare anche se in ogni punto la temperatura è costante nel tempo
+    \end{itemize}
+\end{itemize}
+
+% \subsubsection{Relazione tra approcci Euleriano e Lagrangiano}
+
+% In fluidodinamica computazionale (CFD) utilizziamo principalmente l'approccio Euleriano (osservazione di volumi fissi), ma è essenziale comprendere il legame con l'approccio Lagrangiano (che segue le particelle).
+
+% La relazione fondamentale che collega queste due prospettive è data dall'equazione:
+% \begin{equation}
+%     \frac{\partial (\rho\phi)}{\partial t} + \nabla \cdot (\rho\phi\mathbf{u}) = \rho\frac{D\phi}{Dt}
+%     \label{eq:euler_lagrange_relation}
+% \end{equation}
+
+% Dove:
+% \begin{itemize}
+%     \item \textbf{Lato sinistro (Euleriano)}: 
+%     \begin{itemize}
+%         \item $\frac{\partial (\rho\phi)}{\partial t}$: Variazione temporale della quantità $\rho\phi$ nel volume fisso
+%         \item $\nabla \cdot (\rho\phi\mathbf{u})$: Flusso netto di $\rho\phi$ attraverso le superfici del volume
+%     \end{itemize}
+    
+%     \item \textbf{Lato destro (Lagrangiano)}:
+%     \begin{itemize}
+%         \item $\rho\frac{D\phi}{Dt}$: Variazione della proprietà $\phi$ seguendo la particella nel suo movimento
+%     \end{itemize}
+% \end{itemize}
+
+% Questa equazione esprime il principio di conservazione: la variazione di una quantità in un volume fisso (approccio Euleriano) è uguale alla variazione della stessa quantità seguendo le particelle (approccio Lagrangiano), considerando il flusso attraverso i confini.
+% \subsection{Approcio Euleriano e Lagrangiano}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{volume_controllo_fisso_movimento.png}
+    \caption{Volume di controllo fisso (sinistra), volume di controllo in movimento assieme al fluido (destra)}
+    \label{fig:control_volume}
+\end{figure}
+
+\section{Leggi di conservazione dei fluidi in moto}
+
+In questa sezione elaboreremo gli aspetti matematici per fare un modello di flusso fluidoinamico utilizzando i principi di base:
+\begin{itemize}
+    \item Princio di conservazione della massa
+    \item Princio di conservazione della quantità di moto
+\end{itemize} 
+Tali leggi, dovrebbero essere completate dalla descrizione termodinamica del fluido in considerazione (legge di conservazione dell'energia), tutta via non verrà introdotto  dato che in questa tesi si avrà a che fare con flussi incomprimibili.  
+
+\subsection{Governin equations of fluid flow}
+
+Le equazioni che governano i fluidi sono la versione matematica delle leggi di conservazione in fisica.
+Le leggi di conservazione in fisica sono:
+\begin{itemize}
+    \item La massa di un fluido è conservata.
+    \item La variazione di quantità di moto è uguale alla somma delle forze agenti sul fluido (Seconda legge di Newton).
+\end{itemize}
+
+D'ora in poi, tratteremo il fluido come un mezzo continuo: è come se fosse una sostanza continua e liscia, senza buchi o molecole, invece che come un insieme di miliardi di molecole separate. È come se smettessimo di vedere la sabbia come singoli granelli e la trattassimo come una duna continua. Questo approccio ci permette di usare gli strumenti potenti del calcolo infinitesimale (derivate e integrali) per descrivere il flusso.
+Descriveremo le proprietà del fluido in termini macroscopici.
+Tutte le proprietà del fluido sono funzioni dello spazio e del tempo, quindi bisognerebbe scrivere $p(x,y,z,t)$,$\rho(x,y,z,t)$,$T(x,y,z,t)$ e $\mathbf{u}(x,y,z,t)$ per la pressione per la densità per la temperatura e per la velocità. Tuttavia per semplicità scriveremo tali proprietà senza esplicitare la dipendenza allo spazio e al tempo. Quindi per esempio la densità la scriveremo come $\rho$ e la derivata di $x$ della temperatura verrà scritta come $\frac{\partial T}{\partial y}$.
+
+Consideriamo un volume di controllo (Figura \ref{fig:flusso_volume_elementare}) che ha come lati $\delta x$,$ \delta y$ e $\delta z$. Dobbiamo sempre ragionare così:
+
+
+\begin{center}
+\begin{framed}
+\centering
+\textbf{%
+La velocità di variazione della quantità all'interno del volume = Flusso di ciò che entra - Flusso di ciò che   esce + Ciò che viene generato all'interno%
+}
+\end{framed}
+\end{center}
+% Questi cambiamenti avvengono per due motivi principali:
+% \begin{itemize}
+%     \item Flusso attraverso i confini (Fluid flow across its boundaries): È il contributo più importante. Il fluido entra ed esce dal nostro cubetto trasportando con sé massa, spinta (quantità di moto) e energia. È un processo di trasporto.
+%         \begin{itemize}
+%             \item Esempio: Se più fluido entra che esce, la massa all'interno del cubetto aumenta.
+ 
+%         \end{itemize}
+%      \item Azione di sorgenti interne: Questo è un contributo che a volte c'è e a volte no. Si riferisce a fenomeni che creano o distruggono una quantità all'interno del volume stesso, senza che essa ci entri fisicamente.
+
+%         Per la massa: In genere, non ci sono "sorgenti di massa", la massa si conserva.
+
+%         Per la quantità di moto: Le "sorgenti" sono le forze di corpo, come la gravità. La gravità agisce direttamente sull'intero volume, aggiungendo quantità di moto (cioè accelerando il fluido verso il basso).
+   
+% \end{itemize}
+Questo processo porta direttamente  alle equazioni fondamentali della fluidodinamica.
+
+
+
+\subsection{Equazione di conservazione della massa}
+
+Per ottenere l'equazione di conservazione di massa,partiamo dal principio fisico:
+\begin{center}
+    \begin{framed}
+    \centering
+    \textbf{La massa si conserva}
+    \end{framed}
+\end{center}
+Questo principio fisico, vuol dire che non esistono delle fonti che creano o distruggono la massa. 
+Perciò, traslando questa legge al bilancio sistematico sopra discusso abbiamo:
+\begin{center}
+    \begin{framed}
+    \centering
+    \textbf{Velocità di variazione della massa = Flusso di massa entrante dalla superficie - Fluddo di massa uscente dalla superficie}
+    \end{framed}
+\end{center}
+La velocità di variazione della massa è dato da: 
+\begin{equation}
+    \frac{\partial}{\partial t}(\rho\delta x \delta y  \delta z) = \frac{\partial\rho}{\partial t}\delta x \delta y \delta z
+    \label{eq:incremento_decremento_massa}
+\end{equation}
+% Dal punto di vista dimensionale:
+% \begin{itemize}
+%     \item $\rho = \left[\frac{Kg}{m^3}\right]$
+%     \item $\delta x,\delta y, \delta z = \left[m\right]$
+%     \item $t = [s]$
+% \end{itemize}
+% Perciò:
+% \begin{equation}
+%  \left[\frac{\partial}{\partial t}(\rho\delta x \delta y  \delta z) \right] = \left[\frac{Kg}{s}\right]
+% \end{equation}
+Per quanto riguarda i flussi di massa occorre fare delle considerazioni:
+\begin{itemize}
+    \item Il flusso netto di massa attraverso una faccia dell'elemento è dato da \emph{ densità \times componente velocità normale alla faccia  \times area}
+    \item Il flusso che entra incrementa la massa e di conseguenza segno positivo, mentre il flusso che esce da contributo negativo.
+    \item Data la grandezza dell'elemento fluido, è accurato esprimere le proprietà tra la faccia ed il centro dell'elemento attraverso una espansione di Taylor al primo ordine. Ad esempio considerando il flusso di massa per unità di area e la figura \ref{fig:flusso_volume_elementare}:
+    \begin{equation*}
+    \rho u -\frac{\partial \rho u}{\partial x} \frac{1}{2}\delta x
+    \label{eq:taylor_temperatura}
+    \end{equation*}
+Il flusso di massa per unità di area attraverso la faccia sinistra del cubetto è uguale al flusso di massa per unità di area al centro, meno (sta uscendo) la correzione perché la faccia è spostata di mezzo δx verso sinistra.
+   
+\end{itemize}
+Dalla figura \ref{fig:flusso_volume_elementare} si puo' finalmente  ricavare il fllusso netto di massa
+di fluido che entra o esce:
+\begin{equation}
+\begin{split}
+    &\left(\rho u - \frac{\partial (\rho u)}{\partial x }\frac{1}{2} \delta x\right)\delta y \delta z - \left(\rho u + \frac{\partial(\rho u)}{\partial x }\frac{1}{2}\delta x \right) \delta y \delta z\\
+    &+ \left(\rho v - \frac{\partial (\rho v)}{\partial y }\frac{1}{2} \delta y\right)\delta x \delta z - \left(\rho v + \frac{\partial(\rho v)}{\partial y }\frac{1}{2}\delta y \right) \delta x \delta z \\
+    &+ \left(\rho w - \frac{\partial (\rho w)}{\partial z }\frac{1}{2} \delta z\right)\delta y \delta x - \left(\rho w + \frac{\partial(\rho w)}{\partial z }\frac{1}{2}\delta z \right) \delta y \delta x
+    \label{eq:flusso_netto_massa_attraverso_facce}
+\end{split}
+\end{equation}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.5\linewidth]{flussi_volume_elementare.png}
+\caption{Flussi di massa che entrano ed escono dall'elemento fluido}
+\label{fig:flusso_volume_elementare}
+\end{figure}
+
+Ora, il bilancio sitematico viene transformato in un'equazione uguagliando l'equazione di rateo di incremento o decremento di massa all'interno dell'elemento (\ref{eq:incremento_decremento_massa}) con il flusso netto di massa attraverso le facce (\ref{eq:flusso_netto_massa_attraverso_facce}), mettendo tutti i termini a sinistra si ottiene:
+\begin{equation}
+    \frac{\partial \rho}{\partial t}+\frac{\partial (\rho u)}{\partial x}+\frac{\partial (\rho v)}{\partial y}+\frac{\partial (\rho w)}{\partial z} = 0
+    \label{eq:continuità_pre_divergenza}
+\end{equation}
+
+In versione vettoriale: 
+% \begin{equation}
+%    \nabla\cdot(\cdot) = div(\cdot)= \frac{\partial \cdot_x}{\partial x} + \frac{\partial \cdot_y }{\partial y} +\frac{\partial \cdot_z}{\partial z}
+% \end{equation}
+
+
+\begin{equation}
+    \frac{\partial \rho}{\partial t} + \nabla \cdot (\rho \mathbf{u}) = 0
+    \label{eq:continuity_equation}
+    \end{equation}
+
+L'equazione \ref{eq:continuity_equation} è \textbf{l'equazione di continuità} o anche detta \textbf{equazione di continuità}. Essa descrive un \textbf{ fluido comprimibile} ed è scritta in forma \textbf{non stazionaria}, \textbf{tridimensionale}. Il primo termine a sinistra esprime la variazione di densità rispetto al tempo mentre il seconto termine descrive il flusso netto di massa, con "netto" si intende la differenza tra ciò che esce e ciò che entra attraverso le frontiere dell'elemento fluido. Questo secondo termine è chiamato \textbf{termine convettivo}.
+
+
+% \subsection{Approccio Euleriano e Lagrangiano}
+
+% Immaginiamo di studiare il flusso del traffico automobilistico. Possiamo adottare due diverse prospettive:
+
+% \textbf{Approccio Euleriano}: Come un autovelox fisso che misura la velocità di tutte le auto che passano in un determinato punto. Osserviamo le proprietà del fluido in posizioni fisse nello spazio.
+
+% \textbf{Approccio Lagrangiano}: Come un autovelox montato su un'auto della polizia che insegue una specifica automobile. Osserviamo le proprietà seguendo una particolare particella fluida nel suo movimento.
+
+% Sia $\phi$ il valore di una proprietà fisica conservata (per unità di massa). La \emph{derivata sostanziale} $\frac{D\phi}{Dt}$ descrive il tasso di variazione di $\phi$ misurato seguendo una specifica particella fluida. Questa è diversa dalla \emph{derivata locale} $\frac{\partial\phi}{\partial t}$, che misura la variazione temporale in un punto fisso dello spazio.
+
+% La derivata sostanziale è definita come:
+% \begin{equation}
+%     \frac{D\phi}{Dt} = \frac{\partial\phi}{\partial t} + \frac{\partial\phi}{\partial x}\frac{dx}{dt} + \frac{\partial\phi}{\partial y}\frac{dy}{dt} + \frac{\partial\phi}{\partial z}\frac{dz}{dt}
+%     \label{eq:total_derivative}
+% \end{equation}
+
+% Considerando che la velocità della particella coincide con quella del fluido ($\frac{dx}{dt} = u$, $\frac{dy}{dt} = v$, $\frac{dz}{dt} = w$), otteniamo:
+% \begin{equation}
+% \frac{D\phi}{Dt} = \frac{\partial\phi}{\partial t} + u\frac{\partial\phi}{\partial x} + v\frac{\partial\phi}{\partial y} + w\frac{\partial\phi}{\partial z}
+%     \label{eq:total_derivative_mat_form}
+% \end{equation}
+
+
+
+% In notazione vettoriale compatta:
+% \begin{equation}
+%     \frac{D\phi}{Dt} = \frac{\partial\phi}{\partial t} + (\mathbf{u} \cdot \nabla)\phi
+%     \label{eq:substantial_derivative_compact}
+% \end{equation}
+
+% \subsubsection{Significato fisico dei termini}
+
+% La derivata sostanziale è composta da due contributi fondamentali:
+
+% \begin{itemize}
+%     \item \textbf{Termine instazionario} $\frac{\partial\phi}{\partial t}$: 
+%     \begin{itemize}
+%         \item Misura la variazione temporale di $\phi$ in un \emph{punto fisso} dello spazio
+%         \item Rappresenta quanto la proprietà cambia \emph{localmente} nel tempo
+%         \item Esempio: Se la temperatura in una stanza aumenta uniformemente, questo termine cattura quel cambiamento
+%     \end{itemize}
+    
+%     \item \textbf{Termine convettivo} $(\mathbf{u} \cdot \nabla)\phi$:
+%     \begin{itemize}
+%         \item Misura la variazione di $\phi$ dovuta al \emph{movimento} attraverso gradienti spaziali
+%         \item $\mathbf{u}$: velocità della particella (dove si sta muovendo)
+%         \item $\nabla\phi$: gradiente spaziale di $\phi$ (come $\phi$ varia nello spazio)
+%         \item Esempio: Se ti muovi in un fiume dove l'acqua è più calda a valle, sentirai la temperatura cambiare anche se in ogni punto la temperatura è costante nel tempo
+%     \end{itemize}
+% \end{itemize}
+
+% \subsubsection{Relazione tra approcci Euleriano e Lagrangiano}
+
+% In fluidodinamica computazionale (CFD) utilizziamo principalmente l'approccio Euleriano (osservazione di volumi fissi), ma è essenziale comprendere il legame con l'approccio Lagrangiano (che segue le particelle).
+
+% La relazione fondamentale che collega queste due prospettive è data dall'equazione:
+% \begin{equation}
+%     \frac{\partial (\rho\phi)}{\partial t} + \nabla \cdot (\rho\phi\mathbf{u}) = \rho\frac{D\phi}{Dt}
+%     \label{eq:euler_lagrange_relation}
+% \end{equation}
+
+% Dove:
+% \begin{itemize}
+%     \item \textbf{Lato sinistro (Euleriano)}: 
+%     \begin{itemize}
+%         \item $\frac{\partial (\rho\phi)}{\partial t}$: Variazione temporale della quantità $\rho\phi$ nel volume fisso
+%         \item $\nabla \cdot (\rho\phi\mathbf{u})$: Flusso netto di $\rho\phi$ attraverso le superfici del volume
+%     \end{itemize}
+    
+%     \item \textbf{Lato destro (Lagrangiano)}:
+%     \begin{itemize}
+%         \item $\rho\frac{D\phi}{Dt}$: Variazione della proprietà $\phi$ seguendo la particella nel suo movimento
+%     \end{itemize}
+% \end{itemize}
+
+% Questa equazione esprime il principio di conservazione: la variazione di una quantità in un volume fisso (approccio Euleriano) è uguale alla variazione della stessa quantità seguendo le particelle (approccio Lagrangiano), considerando il flusso attraverso i confini.
+% % \subsection{Approcio Euleriano e Lagrangiano}
+
+% Immaginiamo una particella come una macchina che viaggia su un rettilineo. Ad un certo punto incrocia un autovelox che gli misura la propria velocità. L'autovelox indica la velocità di tutte le macchine che passano all'interno del suo raggio di azione. Bene, questo è l'approcio Euleriano .
+% Dall'altro lato abbiamo l'approcio Lagrangiano: in questo approcio invece dobbiamo immaginare sempre un autovelox, ma che questo autovelox stia  su una macchina della polizia municipale in movimento e segua una sola macchina. 
+
+% Sia $\phi$ il valore della proprietà fisica che si conserva (massa, quantità di moto) per unità di massa. La derivata sostanziale si scrive: $\frac{D\phi}{Dt}$ e descrive il tasso di variazione di una proprietà $\phi$ misurato seguendo  una particella fluida specifica nel suo movimento. Essa è diversa dalla derivata locale  $\frac{\partial \phi}{\partial t}$ che misura la variazione di quantità nel tempo di un punto fisso nello spazio. 
+% La derivata sostanziale viene così definita: 
+% \begin{equation}
+%     \frac{D\phi}{Dt}=\frac{\partial\phi}{\partial t} + \frac{\partial\phi}{dx}\frac{dx}{dt}+\frac{\partial\phi}{dy}\frac{dy}{dt}+\frac{\partial\phi}{dz}\frac{dz}{dt}
+%     \label{eq:total_derivative}
+% \end{equation}
+% Dato che la particella di fluido ha velocità pari al fluido abbiamo:
+% \begin{equation}
+% \frac{D\phi}{Dt} = \frac{\partial \phi}{\partial t}+\frac{\partial \phi}{\partial x}u+\frac{\partial \phi}{\partial y}v+\frac{\partial \phi}{\partial z}w 
+%     \label{eq:total_derivative_mat_form}
+% \end{equation}
+
+% Quindi l'equazione \ref{eq:total_derivative_mat_form} si puo' scrivere:
+% \begin{equation}
+%     \frac{D\phi}{Dt} = \frac{\partial \phi}{\partial t} + \left(\nabla \cdot \mathbf{V}\right)
+% \end{equation}
+% TANTISSIMA CONFUSIONE RIGUARDARE DOMANI
+% In CFD l'obiettivo non è guardare come cambiano le proprietà di una singola particella (approccio Lagrangiano), ma come cambiano le proprietà la quantità di una proprietà (come massa, quantità di moto, energia) all'interno di un volume fissato nello spazio (approccio Euleriano).Ora verrà mostrata la relazione matematica che lega queste due quantità: $\frac{D\phi}{Dt}$(approcio lagrangiano) e $\frac{\partial\phi}{\partial t}$.(approcio euleriano).
+% \begin{equation}
+%         \frac{\partial \left(\rho\phi\right)}{\partial t} + \operatorname{div}\left(\rho\phi\mathbf{u}\right) = \rho\left[\frac{\partial \phi}{\partial t} + \mathbf{u}\cdot \operatorname{grad}\left(\phi\right)\right] = \rho\frac{D\phi}{Dt}
+%         \label{eq:catena_eulero_lagrange}.
+% \end{equation}
+
+% % Ora noi vogliamo ricavare le equazioni di conservazione di quantità di moto. Queste due equazioni verranno espresse per unità di volume, perciò così come è stato fatto per l'equazione di conservazione della massa, per esprimere la variazione di proprietà per unità di volume di una particella fluida bisogna moltiplicare $\frac{D \phi}{Dt}$ per la densità $\rho$.
+
+% % Quindi:
+% % \begin{equation}
+% %     \rho\frac{D\phi}{Dt} = \rho\left(\frac{\partial \phi}{\partial t}+\frac{\partial \phi}{\partial}u+\frac{\partial \phi}{\partial x}v+\frac{\partial \phi}{\partial z}w\right) = \rho\left(\frac{\partial \phi}{\partial t} + \mathbf{u} \cdot grad(\phi)\right) 
+% % \end{equation}
+
+
+% % Usiamo l'equazione di conservazione della massa per trovare una forma generale che esprima la conservazione di una proprietà per unità di volume. Al posto della massa, possiamo mettere qualsaisi altra proprietà.
+% % L'equazione di conservazione della massa è data dalla somma della variazione di densità nel tempo ed il termine convettivo:
+
+% % \begin{equation*}
+% % \frac{\partial \rho}{\partial t} + div\left(\rho u\right)    
+% % \end{equation*}
+
+% % In termini generali, per una proprietà fisica che si conserva è:
+% % \begin{equation}
+% %     \frac{\partial \left(\rho\phi\right)}{\partial t} + div\left(\phi \rho \mathbf{u}\right) 
+% %     \label{eq:mass_conservation_generalized}
+% % \end{equation}
+
+% %     L'equazione \ref{eq:mass_conservation_generalized} esprime la somma tra la variazione nel tempo della proprietà $\phi$ per unità di volume e il \textbf{flusso netto} di $\phi$ attraverso le aree laterali del volume. 
+% %     L'equazione \ref{eq:mass_conservation_generalized} viene ora riscritta per trovare l'anello che lega l'approcio euleriano all'approcio lagrangiano. Per riscriverla si espande il primo termine (la derivata temporale e si espande il secondo termine, la divergenza di un vettore. Abbiamo che $\rho \phi \mathbf{u}$ è un vettore in cui $\rho\phi$ sono scalari mentre $\mathbf{u}$ è un vettore.  La divergenza di un prodotto tra uno scalare $a$ e un vettore $\mathbf{u}$ segue questa proprietà:
+% %     \begin{equation*}
+% %         \operatorname{div}\left(a\mathbf{b}\right) = a   \operatorname{div}\left(\mathbf{b}\right) + \mathbf{b}\cdot \operatorname{grad}\left(a\right) 
+% %     \end{equation*}
+
+% %     Si ricorda che: 
+% %     \begin{itemize}
+% %         \item $\operatorname{grad}\left(a\right)$ è il gradiente dello scalare \emph{a}, e quindi è un vettore (poichè il gradiente aumenta la dimensione di 1.
+% %         \item $\operatorname{div}\left(\mathbf{b}\right)$ è la divergenza del vettore \emph{b} ed è uno scalare poichè la divergenza diminuisce di uno la dimensione di un tensore. 
+% %     \end{itemize}
+% % Ora, sia   $a = \rho\phi$   e $ \mathbf{b} = \mathbf{u}$ abbiamo che:
+% % \begin{equation*}
+% %     \operatorname{div}\left(\rho\phi\mathbf{u}\right) = \rho\phi\operatorname{div}\left(\mathbf{u}\right) + \mathbf{u}\cdot\operatorname{grad}\left(\rho\phi\right)
+% % \end{equation*}
+% % Introduciamo una proprietà della divergenza di due scalari:
+% % \begin{equation*}
+% %     \operatorname{grad}\left(\rho\phi\right) = \phi\operatorname{grad} \left(\rho\right) + \rho\operatorname{grad}\left(\phi\right)
+% % \end{equation*}
+% % Mettendo tutto insieme otteniamo:
+% % \begin{equation*}
+% %     \operatorname{div}\left(\rho\phi\mathbf{u}\right) = \rho\phi \operatorname{div}\left(\mathbf{u}\right)+\mathbf{u}\cdot\left[\phi\operatorname{grad} \left(\rho\right) + \rho\operatorname{grad}\left(\phi\right)\right]
+% % \end{equation*}
+% % e poi: 
+% % \begin{equation*}
+% %         \operatorname{div}\left(\rho\phi\mathbf{u}\right) = \rho\phi \operatorname{div}\left(\mathbf{u}\right)+\phi\mathbf{u}\cdot\\\operatorname{grad} \left(\rho\right) +\rho \mathbf{u}\cdot \rho\operatorname{grad}\left(\phi\right)
+% % \end{equation*}
+% % Ora rimettendo tutto insieme, insieme alla espansione della derivata temporale abbiamo:
+% % \begin{equation}
+% %     \left(\phi\frac{\partial\rho}{\partial t}+\rho \frac{\partial \phi}{\partial t}\right) + \left(\rho\phi \operatorname{div}\left(\mathbf{u}\right)+\phi\mathbf{u}\cdot\\\operatorname{grad} \left(\rho\right) +\rho \mathbf{u}\cdot \rho\operatorname{grad}\left(\phi\right)\right)
+% % \end{equation}
+% % Ora, raggruppando i termini moltiplicati per $\rho$: 
+
+% % \begin{equation*}
+% %         \rho\left[\frac{\partial \phi}{\partial t} +\mathbf{u}\cdot\operatorname{grad}\left(\phi\right) \right]
+% %     \end{equation*}
+% % Ed i termini moltiplicati per $\phi$, tenendo a mente l'equazione di continuità:
+% % \begin{equation*}
+% %         \phi\left[\frac{\partial \rho}{\partial t}+ \mathbf{u}\cdot \operatorname{grad}\left(\rho\right)+\rho\operatorname{div\left(\mathbf{u}\right)}\right] = \phi \left[\frac{\partial\rho}{\partial t} + \operatorname{div\left(\rho\mathbf{u}\right)}\right] = 0
+% % \end{equation*}
+% % Il risultato finale dell'equazione \ref{eq:mass_conservation_generalized} è:
+% % \begin{equation}
+% %         \frac{\partial \left(\rho\phi\right)}{\partial t} + \operatorname{div}\left(\rho\phi\mathbf{u}\right) = \rho\left[\frac{\partial \phi}{\partial t} + \mathbf{u}\cdot \operatorname{grad}\left(\phi\right)\right] = \rho\frac{D\phi}{Dt}
+% %         \label{eq:catena_eulero_lagrange}.
+% % \end{equation}
+% In altre parole l'equazione \ref{eq:catena_eulero_lagrange} dice che:
+% \[
+% \begin{array}{c@{\ }c@{\ }c}
+%     \left[\begin{tabular}{@{}c@{}}
+%         Accumulo \\
+%         di $\phi$
+%     \end{tabular}\right] 
+%     & + & 
+%     \left[\begin{tabular}{@{}c@{}}
+%         Flusso netto \\
+%         in uscita di $\phi$
+%     \end{tabular}\right] 
+%     \\
+%     \multicolumn{3}{c}{=} \\
+%     \multicolumn{3}{c}{
+%         \left[\begin{tabular}{@{}c@{}}
+%             Derivata sostanziale \\
+%             di $\phi$
+%         \end{tabular}\right]
+%     }
+% \end{array}
+% \]
+% Facciamo un esempio: 
+% Immaginiamo di dover filmare una gara ciclistica.
+% \begin{itemize}
+%     \item Punto di Vista Euleriano (la "Scatola"): Un fotografo fermo a lato della strada. Scatta foto sempre dalla stessa posizione. Nelle foto, vedramo ciclisti diversi passare davanti a lui in momenti diversi. La sua attenzione è su cosa succede in quel punto preciso della strada. Nella  equazione, la "scatola" (elemnto) è il punto fisso nello spazio dove il fotografo punta con la telecamera ferma.
+%    \item Punto di Vista Lagrangiano (la "Particella"): Un regista su una moto segue un ciclista specifico. La sua telecamera è puntata sempre su di lui. La sua attenzione è su cosa sperimenta quel ciclista durante tutta la sua corsa (accelera, sale, scende, si stanca).Nella tua equazione, la "particella" è quel ciclista specifico che state seguendo.
+% \end{itemize}
+% La relazione ci dice che: La somma di ciò che si misura stando fermi in un punto (Euleriano) è numericamente uguale a ciò che misurerebbe una particella mentre passa proprio da quel punto (Lagrangiano).
+% L'equazione Accumulo + Flusso = Variazione Lagrangiana è la formula che permette al fotografo di calcolare l'accelerazione che il ciclista sta subendo nel momento in cui passa davanti a lui, senza doverlo seguire.
+    
+
+\subsection{Equazione di conservazione della quantità di moto}
+
+La seconda legge di Newton dice:
+\begin{equation}
+    \mathbf{F} = m\mathbf{a}
+\end{equation}
+L'equazione è chiamata \textbf{equazione di conservazione della quantità di moto}.Questa è una relazione vettoriale e quindi puo' essere scomposta scalarmente nelle 3 dimensioni.  Per semplicità consideriamo solo una dimensione, quella lungo $\mathcal{x}$. 
+Scriviamo la seconda legge di Newton lungo la direzione $\mathcal{x}$.
+\begin{equation}
+    F_x=m a
+    \label{eq:second_law_x_direction}
+\end{equation}
+
+La forze possono essere:
+\begin{enumerate}
+    \item \emph{Forze di volume:}Sono forze a distanza che agiscono su tutta la massa di un corpo (es. gravità, forze elettromagnetiche)
+    \item \emph{Forze di superficie:}Sono forze che agiscono direttamente sulle superfici del volume. Esse vengono create da parte di due fonti:
+    \begin{itemize}
+        \item La \emph{Distribuzione di pressione} agente sulla superfice imposta dal fluido che circonda il volume di controllo
+        \item La \emph{distribuzione degli sforzi normali e tangenziali} esercitati dal fluido che circonda il volume di controllo.In figura \ref{fig:sforzi_normali_tangenziali} è mostrato uno sforzo tangenziale ($\tau_{xy}$) ed uno sforzo normale$\tau_{xx}$. Lo sforzo tangenziale è legato alla velocità di variazione dell'angolo $\gamma$. A destra invece c'è lo sforzo normale ed è legato alla velocità di variazione del volume. In entrambi i casi, gli sforzi viscosi hanno una alta dipendenza con i gradienti di velocità. Quando sono bassi i gradienti di velocità, gli sforzi normali diventano trascurabili rispetto agli sforzi tangenziali.  
+        \end{itemize}
+\end{enumerate}
+
+Le forze di volume verranno discusse come forze per unità di massa, con il simbolo $\mathcal{f_x}$. Perciò le forze per unità di volume lungo la direzione x saranno espresse come: $\rho\mathcal{f}_x$. Useremo come  convenzione per gli sforzi normali gli indici: $\tau_{ij}$, che indicano lo stress in direzione j agente su una faccia avente normale i. Guardando la faccia \emph{abcd} della figura \ref{fig:infinitesimal_particle_moving}, abbiamo che l'unica forza agente sulla direzione x è quella dovuta agli sforzi di taglio $\tau_{yx}dxdz$. La faccia \emph{efgh}, è opposta alla faccia \emph{abcd} di una distanza \emph{dy}, perciò per completare il  bilancio locale delle sollecitazioni lo sforzo viscoso corrispondente sarà $(\tau_{yx}+\frac{\partial\tau_{yz}}{\partial y}dy)$.
+Facciamo l'equazione di equilibrio lungo la direzione x degli sforzi di superfice nella figura \ref{fig:infinitesimal_particle_moving}.
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{shear_stress.png}
+    \caption{Sforzo tangenziale a sinistra e sforzo normale a destra}
+    \label{fig:sforzi_normali_tangenziali}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{infinitesimal_particle_moving.png}
+    \caption{Particella inifitesima che si muove con il flusso. Solo le forze in direzione x sono mostrate.}
+    \label{fig:infinitesimal_particle_moving}
+\end{figure}
+\begin{equation}
+\begin{split}
+F_{x} = & \left[ p - \left( p + \frac{\partial p}{\partial x}  dx \right) \right]  dy  dz \\
+& + \left[ \left( \tau_{xx} + \frac{\partial \tau_{xx}}{\partial x}  dx \right) - \tau_{xx} \right]  dy  dz \\
+& + \left[ \left( \tau_{yx} + \frac{\partial \tau_{yx}}{\partial y}  dy \right) - \tau_{yx} \right]  dx  dz \\
+& + \left[ \left( \tau_{zx} + \frac{\partial \tau_{zx}}{\partial z}  dz \right) - \tau_{zx} \right]  dx  dy
+\end{split}
+\label{eq:forze_di_superficie}
+\end{equation}
+Per quanto riguarda le forze di volume agenti sulla particella lungo la direzione x è:
+\begin{equation}
+    \rho\mathcal{f}_xdxdydz
+    \label{eq:forze_di_volume}
+\end{equation}
+La forza totale lungo la direzione x è data dalla somma di \ref{eq:forze_di_superficie} e \ref{eq:forze_di_volume}:
+\begin{equation}
+F_x = \left[-\frac{\partial p}{\partial x}+ \frac{\partial \tau{xx}}{\partial x}\frac{\partial \tau{yx}}{\partial y}\frac{\partial \tau{zx}}{\partial z}\right]dxdydz + \rho f_x dxdydz
+\label{forze_lungo_x}
+\end{equation}
+L'equazione \ref{forze_lungo_x} rappresenta il membro sinistro dell'equazione \ref{eq:second_law_x_direction}.
+Per quanto riguarda il membro destro dell'equazione \ref{eq:second_law_x_direction}, partiamo dal primo termine: la massa.
+
+\begin{equation}
+   m = \rho \, \delta x \, \delta y \, \delta z
+   \label{eq:massa}
+\end{equation}
+Per quanto riguarda l'accelerazione lungo la direzione x:
+\begin{equation}
+    a_x = \frac{Du}{Dt}
+    \label{eq:accelerazione_x}
+\end{equation}
+Combinando le equazioni \ref{eq:forze_di_superficie}\ref{eq:massa}\ref{eq:accelerazione_x} si ottiene:
+\begin{equation}
+    \rho\frac{Du}{Dt} = -\frac{\partial p}{\partial x}+\frac{\partial \tau_{xx}}{\partial x}+\frac{\partial \tau_{yx}}{\partial y}+\frac{\partial \tau_{zx}}{\partial z} + \rho f_x
+    \label{eq:x_component_moment_equation}
+\end{equation}
+Si possono trovare le componenti y e z in modo simile, ottenendo:
+\begin{equation}
+    \rho \frac{Dv}{Dt} = -\frac{\partial p}{\partial y} + \frac{\partial \tau_{xy}}{\partial x} + \frac{\partial \tau_{yy}}{\partial y} + \frac{\partial \tau_{zy}}{\partial z} + \rho f_y
+     \label{eq:y_component_moment_equation}
+\end{equation}
+\begin{equation}
+    \rho \frac{Dw}{Dt} = -\frac{\partial p}{\partial z} + \frac{\partial \tau_{xz}}{\partial x} + \frac{\partial \tau_{yz}}{\partial y} + \frac{\partial \tau_{zz}}{\partial z} + \rho f_z
+     \label{eq:z_component_moment_equation}
+\end{equation}
+Le equazioni (\ref{eq:x_component_moment_equation}),(\ref{eq:y_component_moment_equation}),(\ref{eq:z_component_moment_equation}) sono le componenti x,y,z dell'equazione di conservazione del moto. Si noti che sono equazioni differenziali alle derivate parziali ottenute direttamente dall'applicazione della legge di Newton a un elemento fluido infinitesimale. Inoltre, poiché questo elemento fluido si muove con il flusso, le equazioni sono in forma \textbf{non conservativa}. Sono equazioni scalari e sono chiamate equazioni di Navier-Stokes in onore di due uomini - il francese M. Navier e l'inglese G. Stokes - che ottennero indipendentemente le equazioni nella prima metà del diciannovesimo secolo.
+
+Le equazioni di Navier-Stokes possono essere ottenute in \textbf{forma conservativa}.
+Le equazioni dalla (\ref{eq:x_momentum_equation_conservative})  alla (\ref{eq:z_momentum_equation_conservative}) sono le equazioni di Navier-Stokes in forma conservativa.Sono state illustrate senza ottenere il procedimento diretto.
+Tuttavia, per i dettagli della derivazione si veda Anderson nel testo 
+\textit{Computational Fluid Dynamics: The Basics with Applications} 
+(1995, Chapter 2.6).
+\begin{subequations}
+\label{eq:momentum_conservative}
+\begin{align}
+\frac{\partial (\rho u)}{\partial t} + \nabla \cdot (\rho u \nabla) &= -\frac{\partial p}{\partial x} + \frac{\partial \tau_{xx}}{\partial x} + \frac{\partial \tau_{yx}}{\partial y} + \frac{\partial \tau_{zx}}{\partial z} + \rho f_x 
+\label{eq:x_momentum_equation_conservative} \\
+\frac{\partial (\rho v)}{\partial t} + \nabla \cdot (\rho v \nabla) &= -\frac{\partial p}{\partial y} + \frac{\partial \tau_{xy}}{\partial x} + \frac{\partial \tau_{yy}}{\partial y} + \frac{\partial \tau_{zy}}{\partial z} + \rho f_y 
+\label{eq:y_momentum_equation_conservative} \\
+\frac{\partial (\rho w)}{\partial t} + \nabla \cdot (\rho w \nabla) &= -\frac{\partial p}{\partial z} + \frac{\partial \tau_{xz}}{\partial x} + \frac{\partial \tau_{yz}}{\partial y} + \frac{\partial \tau_{zz}}{\partial z} + \rho f_z 
+\label{eq:z_momentum_equation_conservative}
+\end{align}
+\end{subequations}
+Alla fine del diciassettesimo secolo, Isaac Newton affermò che lo sforzo di taglio in un fluido è proporzionale alla velocità di deformazione, cioè ai gradienti di velocità. Tali fluidi sono chiamati fluidi newtoniani.In quasi tutti i problemi aerodinamici pratici, il fluido può essere assunto newtoniano. Per tali fluidi, Stokes nel 1845 ottenne
+\begin{subequations}
+\label{eq:stokes}
+\begin{align}
+\tau_{xx} &= \lambda (\nabla \cdot \nabla) + 2 \mu \frac{\partial u}{\partial x} \label{eq:stokes_a} \\
+\tau_{yy} &= \lambda (\nabla \cdot \nabla) + 2 \mu \frac{\partial v}{\partial y} \label{eq:stokes_b} \\
+\tau_{zz} &= \lambda (\nabla \cdot \nabla) + 2 \mu \frac{\partial w}{\partial z} \label{eq:stokes_c} \\
+\tau_{xy} &= \tau_{yx} = \mu \left[ \frac{\partial v}{\partial x} + \frac{\partial u}{\partial y} \right] \label{eq:stokes_d} \\
+\tau_{xz} &= \tau_{zx} = \mu \left( \frac{\partial u}{\partial z} + \frac{\partial w}{\partial x} \right) \label{eq:stokes_e} \\
+\tau_{yz} &= \tau_{zy} = \mu \left( \frac{\partial w}{\partial y} + \frac{\partial v}{\partial z} \right) \label{eq:stokes_f}
+\end{align}
+\end{subequations}
+
+dove \(\mu\) è il coefficiente di viscosità molecolare e \(\lambda\) è il secondo coefficiente di viscosità. Stokes formulò l'ipotesi che
+\[
+\lambda = -\frac{2}{3}\mu
+\]
+% Sostituendo le equazioni \ref{eq:stokes} nelle  equazioni (\ref{eq:momentum_conservative}), otteniamo le complete equazioni di Navier-Stokes in forma conservativa:
+% \begin{subequations}
+% \label{eq:navier_stokes_expanded}
+% \begin{align}
+% \frac{\partial (\rho u)}{\partial t} + \frac{\partial (\rho u^2)}{\partial x} + \frac{\partial (\rho uv)}{\partial y} + \frac{\partial (\rho uw)}{\partial z} &= - \frac{\partial p}{\partial x} \nonumber \\
+% &\quad + \frac{\partial}{\partial x} \left( \lambda \nabla \cdot \mathbf{V} + 2 \mu \frac{\partial u}{\partial x} \right) + \frac{\partial}{\partial y} \left[ \mu \left( \frac{\partial v}{\partial x} + \frac{\partial u}{\partial y} \right) \right] \nonumber \\
+% &\quad + \frac{\partial}{\partial z} \left[ \mu \left( \frac{\partial u}{\partial z} + \frac{\partial w}{\partial x} \right) \right] + \rho f_x \label{eq:ns_x_expanded} \\
+% \frac{\partial (\rho v)}{\partial t} + \frac{\partial (\rho uv)}{\partial x} + \frac{\partial (\rho v^2)}{\partial y} + \frac{\partial (\rho vw)}{\partial z} &= - \frac{\partial p}{\partial y} \nonumber \\
+% &\quad + \frac{\partial}{\partial x} \left[ \mu \left( \frac{\partial v}{\partial x} + \frac{\partial u}{\partial y} \right) \right] + \frac{\partial}{\partial y} \left( \lambda \nabla \cdot \mathbf{V} + 2 \mu \frac{\partial v}{\partial y} \right) \nonumber \\
+% &\quad + \frac{\partial}{\partial z} \left[ \mu \left( \frac{\partial w}{\partial y} + \frac{\partial v}{\partial z} \right) \right] + \rho f_y \label{eq:ns_y_expanded} \\
+% \frac{\partial (\rho w)}{\partial t} + \frac{\partial (\rho uw)}{\partial x} + \frac{\partial (\rho vw)}{\partial y} + \frac{\partial (\rho w^2)}{\partial z} &= - \frac{\partial p}{\partial z} \nonumber \\
+% &\quad + \frac{\partial}{\partial x} \left[ \mu \left( \frac{\partial u}{\partial z} + \frac{\partial w}{\partial x} \right) \right] + \frac{\partial}{\partial y} \left[ \mu \left( \frac{\partial w}{\partial y} + \frac{\partial v}{\partial z} \right) \right] \nonumber \\
+% &\quad + \frac{\partial}{\partial z} \left( \lambda \nabla \cdot \mathbf{V} + 2 \mu \frac{\partial w}{\partial z} \right) + \rho f_z \label{eq:ns_z_expanded}
+% \end{align}
+% \end{subequations}
+%%%da modificare volume di controllo con volume elementare
+
+\subsection{Equazioni di Navier Stokes caso comprimibile}
+
+Le equazioni di navier stokes per un fluido incomprimibile possono essere ricavate dall'equazioni di navier stoker per un fluido comprimibile impostando la densità costante.
+\begin{table}[h!]
+\centering
+\label{tab:mie_equazioni} 
+\scalebox{1.3}{
+\begin{tabular}{ll}
+\hline
+\textbf{Continuity:}      & \(\nabla \cdot \mathbf{V} = 0\) \\[0.5em]
+\textbf{\(x\) momentum:}  & \(\rho \frac{Du}{Dt} = -\frac{\partial p}{\partial x} + \mu \nabla^2 u + \rho f_x\) \\[0.5em]
+\textbf{\(y\) momentum:}  & \(\rho \frac{Dv}{Dt} = -\frac{\partial p}{\partial y} + \mu \nabla^2 v + \rho f_y\) \\[0.5em]
+\textbf{\(z\) momentum:}  & \(\rho \frac{Dw}{Dt} = -\frac{\partial p}{\partial z} + \mu \nabla^2 w + \rho f_z\) \\
+\hline
+\end{tabular}
+}
+\end{table}
+Le equazioni di NS incomprimibili sono 4 equazioni scalari con 4 variabili indipendenti \emph{u,v,w,p}. Attraverso l'ipotesi di $\rho = const$ e $\mu = const$l'equazione dell'energia non è neccesasria. Se in un problema fosse neccessario prendere in considerazione uno scambio di calore, allora verrà fatto dopo il calcolo delle variabili \emph{u,v,w,p} attraverso l'equazione di conservazione dell'energia. 
+\subsection{Condizioni al contorno}
+Fino ad ora abbiamo detto come caratterizzare un fluido e quali sono le equazioni che governano un flusso di fluido. L'acqua che passa attraverso una tubatura o che passa attraverso una turbina sono due tipologie di flussi diversi che però sono governate dalle stesse equazioni. Per caratterizzare la tipologia di flusso è fondamentale impostare le \textbf{condizioni al contorno} e le \textbf{condizioni iniziali}.
+Le condizioni al contorno per un flusso viscoso, sono:
+\begin{itemize}
+    \item \textbf{Aderenza (No slip condition o di Dirichlet)}
+\begin{equation}
+    \mathbf{V = 0}\,  (alla \, parete)
+\end{equation}
+\item \textbf{Adiabatic wall}
+\begin{equation}
+    \left(\frac{\partial T}{\partial n}\right)_{w} = 0\,(alla \, parete)
+\end{equation} 
+\item DA RISCRIVERE MEGLIO. 
+\end{itemize}

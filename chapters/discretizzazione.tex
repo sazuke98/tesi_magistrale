@@ -1,0 +1,413 @@
+% \chapter{Concetti fondamentali di fluidodinamica computazionale}
+% In questo capitolo ci concentreremo sulla fluidodinamica computazionale. Dato che l'algoritmo che abbiamo usato usa questo metodo:
+% ``The method uses a second-order, finite-volume pressure-correction scheme, where the pressure Poisson equation is solved with the method of eigenfunction expansions.'' Noi esploreremo questa frase in modo tale che a fine capitolo avremo capito come funziona il nostro algoritmo.
+
+% \section{Discretizzazione}
+% Le soluzioni numeriche delle equazioni differenziali parziali sono le soluzioni ottenute attraverso l'uso di un calcolatore. Queste soluzioni sono definite all'interno dei nodi di una griglia computazionale.Una griglia computazionale è illustrata in figura \ref{fig:griglia_computazionale}.
+% \begin{figure}
+%     \centering
+%     \includegraphics[width=0.5\linewidth]{griglia_semplice.png}
+%     \caption{Griglia computazionale}
+%     \label{fig:griglia_computazionale}
+% \end{figure}.
+% I nodi distanot ra di loro di distanze $\delta x$ e $\delta y$. I punti della griglia sono identificati attraverso gli indici \emph{i,j}. In cui il primo fa riferimento alla direzione \emph{x} mentre il secondo fa riferimento alla direzione \emph{y}. Sia \emph{i,j} il nodo per il nostro punto di riferimento \emph{P} abbiamo che per individuare il nodo precedente ad esso utilizziamo la notazione $i-1,j$ e per individuare il nodo sopra di esso utilizziamo la notazione $i,j+1$. Attraverso l'utilizzo della griglia si riesce a trasformare i sistemi di equazioni differenziali alle derivate parziali in sistemi di equazioni algebriche semplici. Queste soluzioni non sono soluzioni esatte, 
+\chapter{Concetti fondamentali di fluidodinamica computazionale}
+Le equazioni governative del  moto dei fluidi (equazioni di Navier-Stokes introdotte nel Capitolo \ref{cap:richiami_fluidodinamica}) costituiscono un sistema di equazioni alle derivate parziali (PDE) non lineari e accoppiate. La soluzione di questo sistema fornisce una descrizione continua e completa del campo di moto.
+\subsubsection{Il paradigma della soluzione analitica}
+In linea puramente teorica, la soluzione analitica di tali equazioni si esprime attraverso funzioni matematiche continue in forma chiusa per le variabili dipendenti del flusso  in funzione delle coordinate spaziali indipendenti (x,y,zx,y,z) e del tempo (t).Ottenere una tale soluzione conferirebbe la capacità di determinare il valore esatto di qualsiasi variabile di flusso in qualsiasi punto del dominio computazionale, il quale contiene un numero infinito e non numerabile di punti. L'azione di interrogare il campo fluidodinamico si ridurrebbe alla semplice valutazione di una funzione in un punto specifico. Tuttavia, la natura non lineare e complessa delle equazioni governative rende le soluzioni analitiche perseguibili esclusivamente in scenari ideali e fortemente semplificati (ad esempio, flussi stazionari, incomprimibili e laminari in geometrie semplici), di scarso interesse per le applicazioni ingegneristiche aerospaziali reali.
+\subsubsection{La neccessità della discretizzazione numerica}
+Per lo studio di flussi interni o esterni complessi, tipici del settore aerospaziale (turbolenza, onde d'urto, geometrie articolate), è necessario abbandonare il paradigma della soluzione continua e adottare un approccio discretizzato.
+
+Il processo di discretizzazione consiste nella sostituzione sistematica degli operatori differenziali continui (presenti nelle PDE) con operatori algebici discreti approssimati. Questi operatori discreti esprimono le derivate spaziali e temporali utilizzando esclusivamente i valori delle variabili di flusso in un numero finito di punti discreti, noti come nodi della griglia computazionale Figura \ref{fig:griglia_computazionale}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{griglia_semplice.png}
+    \caption{Griglia computazionale}
+    \label{fig:griglia_computazionale}
+\end{figure}.
+Ad esempio, l'operatore differenziale parziale $\frac{\partial u}{\partial x }$ può essere discretizzato in un punto (i,j)della griglia mediante un quoziente differenziale finito:
+\begin{equation}
+    \left(\frac{\partial u}{\partial x}\right)_{i,j}= \frac{u_{i+1,j}-u{i,j}}{\delta x}
+\end{equation}
+Dove $i,j$ sono gli indici del punto P, $u_{i+1,j}$ il valore della velocità nel nodo successivo seguendo la direzione positiva dell'asse delle x, $u_{i,j}$ rappresenta la velocità nel punto $P$, $\delta x$ rappresenta invece la spaziatura tra i due nodi lungo la direzione x. 
+Applicando questo principio a tutte le derivate presenti nelle equazioni di governo, il sistema originale di PDE viene trasformato in un sistema equivalente di equazioni algebiche. La soluzione di questo sistema, ottenibile tramite algoritmi numerici implementati su calcolatore, fornisce i valori delle incognite esclusivamente nei punti discreti della griglia.  Il valore della soluzione in un punto qualsiasi del dominio, non coincidente con un nodo della griglia, può essere stimato solo attraverso tecniche di interpolazione tra i nodi vicini, introducendo un inevitabile errore di approssimazione.
+\section{Il Metodo alle Differenze Finite}
+\subsection{Discretizzazione degli Operatori Differenziali}
+
+Il cuore del metodo alle differenze finite (FDM) risiede nella sostituzione degli operatori differenziali continui, presenti nelle equazioni governative, con quozienti differenziali algebrici che approssimano la derivata utilizzando i valori della funzione in punti discreti del dominio. La derivazione sistematica di questi schemi si basa sullo sviluppo in \textbf{serie di Taylor}.
+
+\subsubsection{Sviluppo in Serie di Taylor e Approssimazione delle Derivate}
+
+Si consideri una funzione \( u(x, y) \), liscia e con derivate continue almeno fino all'ordine necessario, che rappresenti una variabile di flusso (ad esempio, la componente \( x \) della velocità). Lo sviluppo in serie di Taylor della funzione \( u \) in un punto \((i+1, j)\) della griglia, attorno al punto \((i, j)\), è dato da:
+
+\begin{equation}
+u_{i+1,j} = u_{i,j} + \left(\frac{\partial u}{\partial x}\right)_{i,j} \Delta x + \left(\frac{\partial^{2}u}{\partial x^{2}}\right)_{i,j} \frac{(\Delta x)^{2}}{2} + \left(\frac{\partial^{3}u}{\partial x^{3}}\right)_{i,j} \frac{(\Delta x)^{3}}{6} + \mathcal{O}(\Delta x)^{4}
+\label{eq:taylor_forward}
+\end{equation}
+
+Dove \( \mathcal{O}(\Delta x)^{4} \) rappresenta collettivamente i termini di ordine superiore, il cui contributo diventa trascurabile per \( \Delta x \to 0 \). L'equazione \eqref{eq:taylor_forward} è matematicamente esatta se la serie è infinita e convergente.
+
+Risolvendo l'Eq. \eqref{eq:taylor_forward} per la derivata prima \( \left(\frac{\partial u}{\partial x}\right)_{i,j} \), si ottiene:
+
+\begin{equation}
+\left(\frac{\partial u}{\partial x}\right)_{i,j} = \frac{u_{i+1,j} - u_{i,j}}{\Delta x} - \underbrace{\left[ \left(\frac{\partial^{2}u}{\partial x^{2}}\right)_{i,j} \frac{\Delta x}{2} + \left(\frac{\partial^{3}u}{\partial x^{3}}\right)_{i,j} \frac{(\Delta x)^{2}}{6} + \cdots \right]}_{\text{Errore di Troncamento}}
+\label{eq:forward_error}
+\end{equation}
+
+L'Eq. \eqref{eq:forward_error} separa esplicitamente il valore esatto della derivata da un'approssimazione algebrica e da un errore di troncamento.
+
+\subsubsection{Schemi alle Differenze Finite ed Ordine di Accuratezza}
+
+Trascurando l'errore di troncamento nell'Eq. \eqref{eq:forward_error}, si ottiene un'approssimazione della derivata prima:
+
+\begin{equation}
+\left(\frac{\partial u}{\partial x}\right)_{i,j} \approx \frac{u_{i+1,j} - u_{i,j}}{\Delta x}
+\label{eq:forward_approx}
+\end{equation}
+
+Poiché il termine principale dell'errore di troncamento è proporzionale a \( \Delta x \), lo schema è definito \textbf{approssimazione alle differenze in avanti del primo ordine} (\emph{first-order forward difference}). Formalmente, si scrive:
+
+\begin{equation}
+\left(\frac{\partial u}{\partial x}\right)_{i,j} = \frac{u_{i+1,j} - u_{i,j}}{\Delta x} + \mathcal{O}(\Delta x)
+\label{eq:forward_final}
+\end{equation}
+
+Dove la notazione \( \mathcal{O}(\Delta x) \) quantifica l'ordine di grandezza dell'errore di troncamento.
+
+Analogamente, sviluppando la serie di Taylor all'indietro, verso il punto \((i-1, j)\), si ottiene lo \textbf{schema alle differenze all'indietro del primo ordine} (\emph{first-order backward difference}):
+
+\begin{equation}
+\left(\frac{\partial u}{\partial x}\right)_{i,j} = \frac{u_{i,j} - u_{i-1,j}}{\Delta x} + \mathcal{O}(\Delta x)
+\label{eq:backward_final}
+\end{equation}
+
+\subsubsection{Schema alle Differenze Centrali del Secondo Ordine}
+
+Per le applicazioni CFD di interesse aerospaziale, un'accuratezza del primo ordine è spesso insufficiente, introducendo eccessiva diffusione numerica (\emph{numerical diffusion}) e impedendo la corretta risoluzione di gradienti di flusso complessi.
+
+Sottraendo lo sviluppo in serie all'indietro (da \( u_{i-1,j} \)) dallo sviluppo in avanti (fino a \( u_{i+1,j} \)), i termini del second'ordine \( (\Delta x)^2 \) si elidono, ottenendo:
+
+\begin{equation}
+u_{i+1,j} - u_{i-1,j} = 2 \left(\frac{\partial u}{\partial x}\right)_{i,j} \Delta x + 2 \left(\frac{\partial^{3}u}{\partial x^{3}}\right)_{i,j} \frac{(\Delta x)^{3}}{6} + \mathcal{O}(\Delta x)^{5}
+\label{eq:central_derivation}
+\end{equation}
+
+Risolvendo per la derivata prima:
+
+\begin{equation}
+\left(\frac{\partial u}{\partial x}\right)_{i,j} = \frac{u_{i+1,j} - u_{i-1,j}}{2 \Delta x} - \underbrace{\left[ \left(\frac{\partial^{3}u}{\partial x^{3}}\right)_{i,j} \frac{(\Delta x)^{2}}{6} + \cdots \right]}_{\mathcal{O}(\Delta x)^{2}}
+\label{eq:central_error}
+\end{equation}
+
+L'approssimazione risultante è quindi:
+
+\begin{equation}
+\boxed{\left(\frac{\partial u}{\partial x}\right)_{i,j} = \frac{u_{i+1,j} - u_{i-1,j}}{2 \Delta x} + \mathcal{O}(\Delta x)^{2}}
+\label{eq:central_final}
+\end{equation}
+
+Questo schema è denominato \textbf{differenza centrale del second'ordine} (\emph{second-order central difference}). Utilizza l'informazione simmetricamente distribuita attorno al punto \((i,j)\) e possiede un errore di troncamento di ordine quadratico, risultando significativamente più accurato dello schema del primo ordine per un dato \( \Delta x \).
+
+\subsubsection{Discretizzazione delle Derivate nella Direzione Trasversa}
+
+Il formalismo appena descritto si estende in modo diretto alla discretizzazione delle derivate parziali rispetto alle altre coordinate spaziali. Per la derivata nella direzione \( y \), gli schemi analoghi sono:
+
+\begin{equation}
+\left(\frac{\partial u}{\partial y}\right)_{i,j} =
+\begin{cases}
+\dfrac{u_{i,j+1} - u_{i,j}}{\Delta y} + \mathcal{O}(\Delta y) & \text{(Differenza in Avanti)} \\[2ex]
+\dfrac{u_{i,j} - u_{i,j-1}}{\Delta y} + \mathcal{O}(\Delta y) & \text{(Differenza all'Indietro)} \\[2ex]
+\dfrac{u_{i,j+1} - u_{i,j-1}}{2 \Delta y} + \mathcal{O}(\Delta y)^{2} & \text{(Differenza Centrale)}
+\end{cases}
+\label{eq:y_derivatives}
+\end{equation}
+
+La scelta dello schema (avanti, indietro, centrale) e del suo ordine di accuratezza è un compromesso critico tra precisione, stabilità numerica e complessità computazionale, e dipende fortemente dalla natura specifica del problema fluidodinamico in esame.
+\subsubsection{Discretizzazione delle Derivate di Ordine Superiore}
+\label{sec:derivate_superiori}
+
+Le equazioni di Navier-Stokes contengono termini viscosi e termici che coinvolgono derivate parziali del second'ordine, sia pure (ad esempio, $\partial^2 u / \partial x^2$) che miste (ad esempio, $\partial^2 u / \partial x \partial y$). La discretizzazione di questi termini è cruciale per una corretta modellazione fisica dei fenomeni diffusivi.
+
+\subsubsection{Derivate Seconde Pure}
+\label{subsec:derivate_pure}
+
+Per discretizzare una derivata seconda pura, come $\partial^2 u / \partial x^2$, si procede sommando gli sviluppi in serie di Taylor in avanti e all'indietro. Dal procedimento si ricava lo \textbf{schema alle differenze centrali del second'ordine}:
+
+\begin{equation}
+\boxed{
+\left( \frac{\partial^2 u}{\partial x^2} \right)_{i,j} = \frac{u_{i+1,j} - 2u_{i,j} + u_{i-1,j}}{(\Delta x)^2} + \mathcal{O}(\Delta x)^2
+}
+\label{eq:second_pure_x}
+\end{equation}
+
+La struttura simmetrica dello schema $-1, +2, -1$ è evidente e fondamentale per la precisione. In modo del tutto analogo, la derivata seconda nella direzione $y$ si discretizza come:
+
+\begin{equation}
+\left( \frac{\partial^2 u}{\partial y^2} \right)_{i,j} = \frac{u_{i,j+1} - 2u_{i,j} + u_{i,j-1}}{(\Delta y)^2} + \mathcal{O}(\Delta y)^2
+\label{eq:second_pure_y}
+\end{equation}
+
+\subsubsection{Derivate Seconde Miste}
+\label{subsec:derivate_miste}
+
+La discretizzazione di una derivata mista, come $\partial^2 u / \partial x \partial y$, richiede un procedimento più articolato che consiste nell'applicare successivamente schemi alle differenze finite nelle due direzioni spaziali. Il risultato è lo \textbf{schema centrale per la derivata mista}:
+
+\begin{equation}
+\boxed{
+\left( \frac{\partial^2 u}{\partial x \partial y} \right)_{i,j} = \frac{u_{i+1,j+1} - u_{i+1,j-1} - u_{i-1,j+1} + u_{i-1,j-1}}{4 \Delta x \Delta y} + \mathcal{O}[(\Delta x)^2, (\Delta y)^2]
+}
+\label{eq:mixed_second}
+\end{equation}
+
+Questo schema utilizza l'informazione dai quattro punti d'angolo che circondano il nodo $(i,j)$ ed è di \textbf{accuratezza del second'ordine} in entrambe le direzioni spaziali. La sua simmetria è essenziale per preservare le proprietà fisiche dei termini viscosi nelle equazioni di Navier-Stokes.
+% \subsubsection{Contorni del dominio}
+% Se si usa uno schema del secondo ordine, come Eq. 
+
+\subsubsection{Implicazioni per la CFD Aerospaziale}
+\label{subsec:implicazioni_cfd}
+
+Facciamo delle osservazioni:
+\begin{itemize}
+    \item All'aumentare dell'acuratezza, aumentano i numeri di nodi neccessari per fare uno schema (si veda \ref{eq:mixed_second}) e quindi il costo computazionale. (da inserire nel glossario)
+    \item Un'elevata accuratezza, essendo più accurata richiede meno nodi dato che la soluzione si avvicina alla soluzione esatta.
+\end{itemize}
+
+\subsubsection{Cosa succede ai contorni del dominio?}
+\subsubsection{ghost nodes?}
+\subsubsection{La Sfida delle Condizioni al Contorno e degli Schemi Unilateri}
+\label{sec:boundary_challenge}
+
+Una sfida numerica sorge nella discretizzazione delle derivate normali al bordo, dove la mancanza di nodi all'esterno del dominio rende inapplicabili gli schemi alle differenze centrali.
+
+Uno schema in avanti del primo ordine, sebbene semplice da implementare, introduce un errore di troncamento consistente che può inquinare la soluzione globale e risultare inaccettabile.
+
+Per ovviare a questo problema, si ricorre a \textbf{schemi alle differenze unilatere (one-sided) di ordine superiore}. Questi schemi ricostruiscono l'andamento della variabile di campo in prossimità del bordo utilizzando esclusivamente nodi interni al dominio. Un metodo robusto per derivare tali schemi è basato sull'\textbf{interpolazione polinomiale}.
+
+Ad esempio, per approssimare la derivata prima $\partial u /\partial n$ alla parete con accuratezza del second'ordine, si può assumere un profilo quadratico per la variabile $u$ lungo la direzione normale $n$:
+\begin{equation}
+u(n) \approx a + b n + c n^2
+\label{eq:approx_polinomiale}
+\end{equation}
+Imponendo che questo polinomio interpoli i valori di $u$ al nodo di bordo ($n=0$) e nei due primi nodi interni ($n=\Delta n$, $n=2\Delta n$), è possibile risolvere per il coefficiente $b$, che rappresenta proprio $\partial u/\partial n$ a $n=0$. Questo procedimento porta alla formula compatta:
+\begin{equation}
+\left( \frac{\partial u}{\partial n} \right)_{\mathrm{wall}} = \frac{-3u_{\mathrm{wall}} + 4u_{1} - u_{2}}{2 \Delta n} + \mathcal{O}(\Delta n)^2
+\label{eq:second_order_onesided}
+\end{equation}
+dove $u_1$ e $u_2$ sono i valori della variabile nei primi due nodi all'interno del dominio.
+% Il vantaggio di questo approccio è duplice:
+% \begin{enumerate}
+% \item \textbf{Maggior Accuratezza:} L'errore di troncamento è ridotto a $\mathcal{O}(\Delta n^2)$, compatibile con gli schemi centrali utilizzati all'interno del dominio, migliorando la consistenza globale del metodo.
+% \item \textbf{Fisicità:} Non richiede l'introduzione di assunzioni arbitrarie sui nodi ``fantasma'' esterni al dominio, ma si basa solo su valori fisici noti.
+% \end{enumerate}
+Concettualmente, questo approccio è del tutto equivalente a troncare uno sviluppo in serie di Taylor del campo di velocità attorno al punto di bordo, arrestandosi al termine del terzo ordine. L'approssimazione polinomiale \ref{eq:approx_polinomiale} cattura infatti esattamente i primi tre termini dello sviluppo di Taylor.
+%  ($u_1$, $(\partial u/\partial y)_1 \cdot y$, $(\partial^2 u/\partial y^2)_1 \cdot y^2/2$), il che implica che l'errore di approssimazione del campo stesso è dell'ordine di $\mathcal{O}(\Delta y^3)$. La derivazione successiva del coefficiente $b$ fornisce quindi naturalmente un'approssimazione per la derivata prima con un errore di troncamento di ordine $\mathcal{O}(\Delta y^2)$, coerentemente con quanto avviene negli schemi alle differenze centrali.
+L'importanza di queste tecniche è fondamentale nelle simulazioni di flussi viscosi, dove il calcolo accurato dello \textbf{sforzo di taglio alla parete} ($\tau_w$)
+\begin{equation}
+\tau_w = \mu \left( \frac{\partial u}{\partial n} \right)_{\mathrm{wall}}
+\end{equation}
+dipende direttamente dalla precisione con cui viene calcolata la derivata prima normale alla parete. 
+\subsubsection{Anello debole delle differnze centrali}
+Si guardi il campo di moto illustrato nella figura \ref{fig:griglia_checkboard}.
+\begin{figure}
+\centering
+\includegraphics[width=0.5\linewidth]{griglia_checkboard.png}
+\caption{Figura che illustra un campo di moto che causa un checkboard effect}
+\label{fig:griglia_checkboard}
+\end{figure}
+Ora si prenda un punto qualsiasi $P$ e si calcoli il gradiente di pressione in direzione $x$ ed in direzione $y$ secondo lo schema alle differnzze finite centrali:
+\begin{equation}
+    \frac{\partial P}{\partial x} = \frac{P_{i-1,j}-P_{i+1,j}}{\delta x}
+\end{equation} 
+\begin{equation}
+    \frac{\partial P}{\partial y} = \frac{P_{i,j-1}-P_{i,j+1}}{\delta x}
+\end{equation}
+Quello che ne risulterà è che non verrà catturato il gradiente di pressione risultando in un calcolo erroneo. Questo fenomeno si chiama \textbf{checkboard effect.}
+Per questo motivo si introduce la \textbf{griglia sfalsata}. Una griglia sfalsata è illustrata in figura(\ref{fig:griglia_sfalsata}). Qui la pressione è calcolata nei nodi mentre la velocità è calcolata tra i nodi. 
+\begin{figure}
+\centering
+\includegraphics[width=0.5\linewidth]{griglia_sfalsata.png}
+\caption{Griglia sfalsata.}
+\label{fig:griglia_sfalsata}
+\end{figure}
+\subsubsection{Pressure correction method}
+Il pressure correction è una tecnica iterativa così strutturata:
+\begin{enumerate}
+    \item Si stima un valore di pressione: $p^*$ come prima iterata. 
+    \item Si utilizza $p^*$ per risolvere \emph{u, v, w} utilizzando l'equazione di conservazione della quantità di moto. Questi valori verranno chiamati: $u^*$, $v^*$, $w^*$.
+    \item I valori di $u^*$, $v^*$, $w^*$ non soddisferanno l'equazione di continuità. La divergenza $\nabla \cdot V^*$ rappresenta l'errore di massa locale. Se $\nabla \cdot V^* > 0$ (accumulo di massa), è necessaria una correzione di pressione positiva ($p' > 0$) per aumentare la pressione locale e respingere il fluido in eccesso. Se $\nabla \cdot V^* < 0$ (perdita di massa), è necessaria una correzione di pressione negativa ($p' < 0$) per diminuire la pressione locale e attirare più fluido.
+    \begin{equation}
+        \label{eqn:pressure_correction}
+        p = p^{*} + p^{'}
+    \end{equation}
+   \item Si ricomincia dallo step numero 2, con $p^{*}$ che ha un nuovo valore dato dall'equazione \ref{eqn:pressure_correction}. Si itera finchè l'equazione di continuità non è risolta. 
+\end{enumerate}
+\subsubsection{La formula del pressure correction}
+Per semplicità lavoreremo in 2 dimensioni. 
+Le equazioni di conservazioni del momento lungo la direzione x e lungo la direzione y in forma non conservativa sono le seguenti:
+\begin{equation}
+    \label{eqn:x_momentum_conservative}
+    \frac{\partial (\rho u)}{\partial t} + \frac{\partial (\rho u^2)}{\partial x} + \frac{\partial (\rho uv)}{\partial y} = -\frac{\partial p}{\partial x} + \mu \left( \frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} \right)
+\end{equation}
+e
+\begin{equation}
+     \label{eqn:y_momentum_conservative}
+    \frac{\partial (\rho u)}{\partial t} + \frac{\partial (\rho u^2)}{\partial x} + \frac{\partial (\rho uv)}{\partial y} = -\frac{\partial p}{\partial x} + \mu \left( \frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} \right)
+\end{equation}
+Consideriamo una griglia sfalsata come in figura: \ref{fig:griglia_sfalsata}, differenziereme le equazioni  \ref{eqn:x_momentum_conservative} e  \ref{eqn:y_momentum_conservative} utilizzando uno schema alle differenze centrali del secondo ordine (Eq: \ref{eq:central_final} e \ref{eq:second_pure_y}) attorno al punto $(i+\frac{1}{2},j)$ per differenziare l'equazione di conservazione della quantità di moto lungo la direzione x e attorno al punto $(i,j+ \frac{1}{2})$ per ottenere la forma discretizzata della consenvazione della quantità di moto lungo y.  
+Cominciando dalla discretizzazione lungo la direzione x, occorre calcolare la quantità $v$ che entra dai punti $a$ e $b$ della figura \ref{fig:pressure_correction_mean_values_x_direction}. Per farlo si fa una media delle velocità lungo la medesima direzione, per ogni punto.
+Al punto $a$
+\[
+\bar{v}_{j+1/2} \equiv \frac{1}{2} \left(v_{i,j+1/2} + v_{i+1,j+1/2}\right)
+\]
+
+Al punto $b$:
+\[
+v_{j-1/2} \equiv \frac{1}{2} (v_{i,j-1/2} + v_{i+1,j-1/2})
+\]
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{griglia_sfalsata_volume_controllo_x.png}
+    \caption{Modulo computazionale per la conservazione della quantità di moto lungo la direzione x. La superficie evidenziata è un vero e proprio volume di controllo}
+    \label{fig:pressure_correction_mean_values_x_direction}
+\end{figure}
+Si ottiene quindi:
+\[\frac{(\rho u)_{i+1/2,j}^{n+1}-(\rho u)_{i+1/2,j}^{n}}{\Delta t} = \frac{\left[ (\rho u^2)_{i+3/2,j}^{n}-(\rho u^2)_{i-1/2,j}^{n}\right]}{2\Delta x}\]
+
+\[+\frac{(\rho uv)_{i+1/2,j+1}^{n}-(\rho uv)_{i+1/2,j-1}^{n}}{2\Delta y} \left[ -\frac{p_{i+1,j}^{n}-p_{i,j}^{n}}{\Delta x}\right]\]
+
+\[+\mu \left[\frac{u_{i+3/2,j}^{n}-2u_{i+1/2,j}^{n}+u_{i-1/2,j}^{n}}{(\Delta x)^2}+\frac{u_{i+1/2,j+1}^{n}-2u_{i+1/2,j}^{n}+u_{i+1/2,j-1}}{(\Delta y)^2}\right]\]
+oppure:
+\begin{equation}
+    \label{eqn:discretized_x_momentum}
+(\rho u)_{i+1/2,j}^{n+1}=(\rho u)_{i+1/2,j}^{n}+A\Delta t-\frac{\Delta t}{\Delta x}(p_{i+1,j}^{n}-p_{i,j}^{n})
+\end{equation}
+dove:
+\[
+\begin{aligned}
+A = & -\left[\frac{(\rho u^2)^n_{i+3/2,j}-(\rho u^2)^n_{i-1/2,j}}{2\Delta x}
+        +\frac{(\rho u \bar{v})^n_{i+1/2,j+1}-(\rho u v)^n_{i+1/2,j-1}}{2\Delta y}\right] \\
+     & +\mu\left[\frac{u^n_{i+3/2,j}-2u^n_{i+1/2,j}+u^n_{i-1/2,j}}{(\Delta x)^2}
+        +\frac{u^n_{i+1/2,j+1}-2u^n_{i+1/2,j}+u_{i+1/2,j-1}}{(\Delta y)^2}\right]
+\end{aligned}
+\]
+L'equazione \ref{eqn:discretized_x_momentum} è l'equazione di conservazione del moto lungo la direzione x discretizata. 
+Ora facciamo la stessa cosa per la direzion y, centrando come abbiamo già detto il punto $(u,j+\frac{1}{2})$. Dobbiamo fare la media delle velocità $u$ lungo le facce $c,d$ ma il procedimento è lo stesso.\\ 
+Per il punto $c$;
+\[
+u = \frac{1}{2} (u_{i-1,j} + u_{i-1,j+1})
+\]
+Per il punto $d$:
+\[
+\bar{u} = \frac{1}{2} (v_{i,j} + v_{i+1,j})
+\]
+
+Si guardi figura \ref{fig:pressure_correction_mean_values_y_direction} e si agisca come è stato fatto precedentemente, utilizzando uno schema forward per il tempo ed uno schema centrale per lo spazio si ottiene:
+\begin{equation}
+    \label{eqn:discretized_y_momentum}
+    (\rho v)_{i,j+1/2}^{n+1} = (\rho v)_{i,j+1/2}^n + B \, \Delta t - \frac{\Delta t}{\Delta x}(p_{i,j+1}^n-p_{i,j}^n)
+\end{equation}
+dove:
+\begin{equation}
+    B = - \left[ \frac{(\rho v \bar{u})_{i+1,j+1/2}^n - (\rho vu)_{i-1,j+1/2}^n}{2 \Delta x} + \frac{(\rho v^2)_{i,j+3/2}^n - (\rho v^2)_{i,j-1/2}^n}{2 \Delta y} + \mu \left( \frac{v_{i+1,j+1/2}^n - 2v_{i,j+1/2}^n + v_{i-1,j+1/2}^n}{(\Delta x)^2} + \frac{v_{i,j+3/2}^n - 2v_{i,j+1/2}^n + v_{i,j-1/2}^n}{(\Delta y)^2} \right) \right]
+\end{equation}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{griglia_sfalsata_volume_controllo_y.png}
+    \caption{Modulo computazionale per la conservazione della quantità di moto lungo la direzione y}
+    \label{fig:pressure_correction_mean_values_y_direction}
+\end{figure}
+Come abbiamo già detto, all'inizio di ogni iterata $p = p^*$. Quindi le equazioni \ref{eqn:discretized_x_momentum} e le equazioni \ref{eqn:discretized_y_momentum} diventano:
+\begin{equation}
+\label{eqn:x_momentum_discretized_star}
+(\rho u^*)_{i+1/2,j}^{n+1} = (\rho u^*)_{i+1/2,j}^{n} + A \Delta t - \frac{\Delta t}{\Delta x}(p_{i+1,j}^{*} - p_{i,j}^{*})
+\end{equation}
+dove: 
+\begin{subequations}
+\begin{align}
+(\rho u')_{i+1/2,j}^{n+1} &= (\rho u)_{i+1/2,j}^{n+1} - (\rho u^*)_{i+1/2,j}^n \label{eqn:discretized_x_momentum_apostrophe_left_side}\\
+(\rho u')_{i+1/2,j}^n &= (\rho u)_{i+1/2,j}^n - (\rho u^*)_{i+1/2,j}^n \\
+A' &= A - A^* \\
+p'_{i+1,j} &= p_{i+1,j} - p_{i+1,j}^* \\
+p'_{i,j} &= p_{i,j} - p_{i,j}^*
+\end{align}
+\end{subequations}
+e
+\begin{equation}
+\label{eqn:y_momentum_discretized_star}
+(\rho v^*)_{i,j+1/2}^{n+1} = (\rho v^*)_{i,j+1/2}^{n} + B \Delta t - \frac{\Delta t}{\Delta y}(p_{i,j+1}^{*} - p_{i,j}^{*})
+\end{equation}
+dove: 
+\begin{subequations}
+\label{eq:pressure_correction_v}
+\begin{align}
+(\rho v')_{i,j+1/2}^{n+1} &= (\rho v)_{i,j+1/2}^{n+1} - (\rho v^*)^{n+1}_{i,j+1/2} \\
+(\rho v')_{i,j+1/2}^n &= (\rho v)_{i,j+1/2}^n - (\rho v^*)^{n}_{i,j+1/2} \\
+B' &= B - B^* \\
+p'_{i,j+1} &= p_{i,j+1} - p_{i,j+1}^* \\
+p'_{i,j} &= p_{i,j} - p_{i,j}^*
+\end{align}
+\end{subequations}
+Sottraendo l'equazione \ref{eqn:x_momentum_discretized_star} all'equazione \ref{eqn:discretized_x_momentum} otteniamo:
+\begin{equation}
+\label{eqn:x_momentum_discretized_apostrophe}
+(\rho u')^{n+1}_{i+1/2,j} = (\rho u')^{n}_{i+1/2,j} + A' \Delta t - \frac{\Delta t}{\Delta x}(p'_{i+1,j} - p'_{i,j})
+\end{equation}
+e sostituendo l'equazione \ref{eqn:y_momentum_discretized_star} all'equazione \ref{eqn:discretized_y_momentum}
+\begin{equation}
+\label{eqn:y_momentum_discretize_apostrophe}
+(\rho v')^{n+1}_{i,j+1/2} = (\rho v')^{n}_{i,j+1/2} + B' \Delta t - \frac{\Delta t}{\Delta y}(p'_{i,j+1} - p'_{i,j})
+\end{equation}
+Le equazioni (\ref{eqn:x_momentum_discretized_apostrophe}) e (\ref{eqn:y_momentum_discretize_apostrophe}) sono le equazioni di conservazioni della quantità di moto lungo la direzione $x$ e $y$ scritte in termini di $u',v',p'$. L'obiettivo è derivare un'espressione per il termine di correzione della pressione $p'$ che, una volta applicata al campo di pressione corrente, guidi il campo di velocità verso il soddisfacimento dell'equazione di continuità (conservazione della massa). Ci sono due punti cruciali di cui tenere conto:
+\begin{enumerate}
+    \item La formula per $p'$ non deve essere necessariamente una rappresentazione fisica diretta dell'equazione di continuità in un singolo passo iterativo. È, piuttosto, un meccanismo numerico (un artifizio) il cui unico scopo è guidare l'intero processo iterativo verso la soluzione convergente. La sua "correttezza fisica" nell'iterazione intermedia è secondaria alla sua efficacia 
+    convergente.
+    \item Se l'algoritmo è ben progettato, man mano che la soluzione converge, il valore della correzione di pressione $p'$ deve tendere a zero. A convergenza raggiunta $(p′=0)$, l'equazione da cui si è derivata $p'$ deve ridursi identicamente all'equazione di continuità fisicamente corretta. Questo garantisce che la soluzione finale soddisfi sia la conservazione della quantità di moto che la conservazione della massa.
+\end{enumerate}
+Con le seguenti considerazioni in mente, andiamoa d ottenre la pressure correction formula. Seguendo (\cite{patankar1980}) poniamo i termini: $A',B',(\rho u')^n,(\rho v')^n$ uguali a zero. Le equazioni \ref{eqn:x_momentum_discretized_apostrophe} e \ref{eqn:y_momentum_discretize_apostrophe} diventano:
+\begin{equation}
+    \label{eqn:artifizio_x_direction}
+    (\rho \boldsymbol{u}')_{i+1/2,j}^{n+1} = -\frac{\Delta t}{\Delta x}(p'_{i+1,j}-p'_{i,j})^n
+\end{equation}
+e 
+\begin{equation}
+    \label{eqn:artifizio_y_direction}
+    (\rho \boldsymbol{v}')_{i,j+1/2}^{n+1} = -\frac{\Delta t}{\Delta x}(p'_{i,j+1}-p'_{i,j})^n
+\end{equation}
+ricordando le definizioni di $(\rho u')_{i+\frac{1}{2},j}^{n+1}$ date dall'equazione \ref{eqn:discretized_x_momentum_apostrophe_left_side}, possiamo scrivere l'equazione \eqref{eqn:artifizio_x_direction} come:
+\begin{equation}
+    \label{eqn:conseguenza_artifizio_x_direction}
+    (\rho u)_{i+1/2,j}^{n+1} = (\rho u^*)_{i+1/2,j}^{n+1}-\frac{\Delta t}{\Delta x} \left( p'_{i,j+1} - p'_{i,j} \right)^n
+\end{equation}
+Facendo lo stesso con \eqref{eqn:artifizio_y_direction}
+\begin{equation}
+    \label{eqn:conseguenza_artifizio_y_direction}
+    (\rho v)_{i+1/2,j}^{n+1} = (\rho v^*)_{i+1/2,j}^{n+1}-\frac{\Delta t}{\Delta y} \left( p'_{i,j+1} - p'_{i,j} \right)^n
+\end{equation}
+Ricordando l'equazione di continuità:
+\begin{equation}
+    \frac{\partial (\rho u)}{\partial x} +\frac{\partial (\rho v)}{\partial y} = 0  
+\end{equation}
+e discretizzandola attorno al punto $i,j$ utilizzando uno schema centrale abbiamo:
+\begin{equation}
+    \frac{(\rho u)_{i+1/2,j}-(\rho u)_{i-1/2,j}}{\Delta x} + \frac{(\rho u)_{i,j+1/2}-(\rho u)_{i,J-1/2}}{\Delta x} = 0
+\end{equation}
+Sostituendo le equazioni \eqref{eqn:conseguenza_artifizio_x_direction} e \eqref{eqn:conseguenza_artifizio_y_direction}
+ed ordinando i termini otteniamo:
+\begin{equation}
+    ap_{i,j} + bp_{i+1,j} + bp_{i-1,j} + cp_{i,j+1} + cp_{i,j-1} + d = 0
+\end{equation}
+dove:
+\begin{align}
+    \label{eqn:pressure_correction_formula}
+a &= 2\left[\frac{\Delta t}{(\Delta x)^2} + \frac{\Delta t}{(\Delta y)^2}\right]\\
+b &= -\frac{\Delta t}{(\Delta x)^2}\\
+c &= -\frac{\Delta t}{(\Delta y)^2}\\
+d &= \frac{1}{\Delta x}\left[(\rho u^*)_{i+1/2,j} - (\rho u^*)_{i-1/2,j}\right] + \frac{1}{\Delta y}\left[(\rho v^*)_{i,j+1/2} - (\rho v^*)_{i,j-1/2}\right]
+\end{align}
+L'equazione \eqref{eqn:pressure_correction_formula} è la \emph{pressure correction formula}. Questa equazione è ellittica. Il coefficiente $d$ è la formulazione del membro sinistro dell'equazione di continuità discretizzata espressa in termini di $u^*$,$v^*$. Durante il processo iterativo, i campi di velocità $u^*$ e $v^*$ non soddisfano l'equazione di continuità$(d \neq 0)$ in tutte le iterate tranne che nell'ultima. Per questo motivo il termine $d$ è una \emph{sorgente di massa}.
+È fondamentale notare che la pressure correction formula è \textbf{l'equazione di poisson discretizzata alle differenze centrali in termini di $p'$}.
+\begin{equation}
+    \frac{\partial^2 p'}{\partial x^2} + \frac{\partial^2 p'}{\partial y^2} = Q
+\end{equation}
+... cotninuare 
